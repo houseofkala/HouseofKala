@@ -3,7 +3,7 @@
 // Set `INVENTORY_SHEET_CSV_URL` to your published
 // Google Sheet CSV URL to sync stock & soldOut state.
 // =========================================
-const INVENTORY_SHEET_CSV_URL = "";
+const INVENTORY_SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vTb8RS-WKKUcKK3c2dEKeqzbZu0uNGv-3dF0WBIgPHwvyujYVtDyY6a1UdajhV8IhzFhr-R9KoVxeu-/pub?gid=246360064&single=true&output=csv";
 const STRAPS_REFERENCE_IMAGE = "./images/straps.jpeg";
 
 const watches = [
@@ -14,8 +14,8 @@ const watches = [
     year: "1980s - 1990s",
     movement: "Quartz",
     condition: "Mint",
-    soldOut: true,
-    stock: 0,
+    soldOut: false,
+    stock: 1,
     bracelet: "Dark Brown Alligator/Croc Embossed Leather",
     caseSize: "35mm Stainless Steel",
     caliber: "Citizen 6355 Quartz",
@@ -484,7 +484,6 @@ const watches = [
       "./images/hmt pilot/1.jpeg",
       "./images/hmt pilot/2.jpeg",
       "./images/hmt pilot/3.jpeg",
-      "./images/hmt pilot/4.jpeg",
       "./images/straps.jpeg"
     ]
   }
@@ -533,7 +532,15 @@ const modalViewCartLink = document.getElementById("modalViewCartLink");
 // =========================================
 // MANUAL INR + USD PRICE FORMATTING
 // =========================================
+function isInquiryOnlyPrice(watch) {
+  if (!watch) return false;
+  return (Number(watch.priceInr) || 0) <= 0 && (Number(watch.priceUsd) || 0) <= 0;
+}
+
 function formatManualDualPrice(watch) {
+  if (isInquiryOnlyPrice(watch)) {
+    return "Price on Inquiry";
+  }
   const inrText = `₹${Number(watch.priceInr).toLocaleString("en-IN")}`;
   const usdText = `$${Number(watch.priceUsd).toLocaleString("en-US")}`;
   return `${inrText} • ${usdText}`;
@@ -873,7 +880,7 @@ function renderModalStrapSelector(watch) {
   if (!modalStrapSection || !modalStrapSelect) return;
 
   const effectiveSoldOut = getEffectiveSoldOutState(watch);
-  if (effectiveSoldOut || isSteelWatch(watch)) {
+  if (effectiveSoldOut || isInquiryOnlyPrice(watch) || isSteelWatch(watch)) {
     modalStrapSection.style.display = "none";
     const options =
       typeof getWatchStrapOptions === "function"
@@ -911,7 +918,7 @@ function renderModalStrapSelector(watch) {
 }
 
 function updateModalPricingForStrap() {
-  if (!activeWatch || getEffectiveSoldOutState(activeWatch)) return;
+  if (!activeWatch || getEffectiveSoldOutState(activeWatch) || isInquiryOnlyPrice(activeWatch)) return;
 
   const pricing =
     typeof getUnitPricesWithStrap === "function"
@@ -940,7 +947,7 @@ function handleModalStrapChange() {
   selectedModalStrapId = modalStrapSelect.value;
   updateModalPricingForStrap();
 
-  if (modalAddToCartBtn && activeWatch && !getEffectiveSoldOutState(activeWatch)) {
+  if (modalAddToCartBtn && activeWatch && !getEffectiveSoldOutState(activeWatch) && !isInquiryOnlyPrice(activeWatch)) {
     if (addToCartResetTimer) clearTimeout(addToCartResetTimer);
     modalAddToCartBtn.textContent = "Add to Cart";
     modalAddToCartBtn.classList.remove("is-added");
@@ -950,7 +957,7 @@ function handleModalStrapChange() {
 function handleModalPrimaryAction() {
   if (!activeWatch) return;
 
-  if (getEffectiveSoldOutState(activeWatch)) {
+  if (getEffectiveSoldOutState(activeWatch) || isInquiryOnlyPrice(activeWatch)) {
     openInquiryModalForProduct(activeWatch.id);
     return;
   }
@@ -1031,6 +1038,7 @@ function openProductModal(watchId, startIndex = 0) {
   activeImageIndex = Math.max(0, Math.min(Number(startIndex) || 0, Math.max(0, imgs.length - 1)));
 
   const effectiveSoldOut = getEffectiveSoldOutState(watch);
+  const inquiryOnly = isInquiryOnlyPrice(watch);
   const inCart = typeof isWatchInCart === "function" ? isWatchInCart(watch.id) : false;
 
   if (productModalCard) {
@@ -1041,7 +1049,7 @@ function openProductModal(watchId, startIndex = 0) {
   modalEyebrow.textContent = `${watch.brand} • ${watch.year}`;
   modalTitle.textContent = watch.name;
 
-  if (effectiveSoldOut) {
+  if (effectiveSoldOut && !inquiryOnly) {
     const tagText = inCart ? "Sold Out • In Cart" : "Sold Out";
     modalPrice.innerHTML = `<span class="modal-price-strike">${formatManualDualPrice(watch)}</span> <span class="modal-sold-out-tag">${tagText}</span>`;
   } else {
@@ -1050,7 +1058,9 @@ function openProductModal(watchId, startIndex = 0) {
 
   if (modalAddToCartBtn) {
     modalAddToCartBtn.classList.remove("is-added");
-    if (inCart) {
+    if (inquiryOnly) {
+      modalAddToCartBtn.textContent = "Inquire for Pricing & Availability";
+    } else if (inCart) {
       modalAddToCartBtn.textContent = "Sold Out (In Cart) — Inquire About Similar";
     } else if (effectiveSoldOut) {
       modalAddToCartBtn.textContent = "Sold Out — Inquire to Source Similar";

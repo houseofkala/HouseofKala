@@ -357,8 +357,30 @@
         theme: {
           color: "#7A1318"
         },
-        handler: function (response) {
+        handler: async function (response) {
           const paymentId = (response && response.razorpay_payment_id) || "CONFIRMED";
+          const orderPayload = {
+            submittedAt: new Date().toISOString(),
+            sourceType: "order",
+            paymentId,
+            name: customerData.name,
+            email: customerData.email,
+            phone: customerData.phone,
+            address: `${customerData.address}, ${customerData.city}, ${customerData.postal}, ${customerData.country}`,
+            notes: customerData.notes || "",
+            totalInr: totals.totalInr,
+            totalUsd: totals.totalUsd,
+            items: totals.cart.map((i) => `${i.name} (${i.strapLabel}) × ${i.quantity}`).join(" | ")
+          };
+
+          if (typeof sendInquiryToGoogleSheet === "function") {
+            try {
+              await sendInquiryToGoogleSheet(orderPayload);
+            } catch (_) {
+              // Do not block order confirmation if logging fails
+            }
+          }
+
           if (typeof clearHouseOfKalaCart === "function") {
             clearHouseOfKalaCart();
           }
@@ -400,6 +422,14 @@
           if (!totals.cart.length) {
             if (statusEl) {
               statusEl.textContent = "Your cart is empty.";
+              statusEl.style.display = "block";
+            }
+            return;
+          }
+
+          if ((Number(totals.totalInr) || 0) <= 0) {
+            if (statusEl) {
+              statusEl.textContent = "Cart total must be greater than ₹0 to complete online checkout.";
               statusEl.style.display = "block";
             }
             return;

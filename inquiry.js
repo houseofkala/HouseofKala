@@ -89,7 +89,7 @@ function buildWatchSpecSummary(watch) {
 
 function openInquiryModalForProduct(watchId) {
   if (typeof watches === "undefined") return;
-  const watch = watches.find((w) => w.id === watchId);
+  const watch = watches.find((w) => Number(w.id) === Number(watchId));
   if (!watch) return;
 
   openInquiryModal({

@@ -82,6 +82,13 @@ function isWatchUnavailableOrInCart(watch) {
   return Boolean(watch.soldOut) || stockCount <= 0 || isWatchInCart(watch.id);
 }
 
+function getMaxWatchStock(watchId) {
+  if (typeof watches === "undefined") return 1;
+  const watch = watches.find((w) => Number(w.id) === Number(watchId));
+  if (!watch) return 1;
+  return typeof watch.stock === "number" ? Math.max(0, watch.stock) : 1;
+}
+
 function syncCartCounters() {
   const count = getCartTotalCount();
   const navCartLink = document.getElementById("navCartLink");
@@ -120,19 +127,30 @@ function getUnitPricesWithStrap(watch, strapOptionId) {
 
 function addWatchToCart(watchId, quantity = 1, strapOptionId = null) {
   if (typeof watches === "undefined") return false;
-  const watch = watches.find((w) => w.id === watchId);
-  if (!watch || watch.soldOut) return false;
+  const watch = watches.find((w) => Number(w.id) === Number(watchId));
+  if (!watch || watch.soldOut || (Number(watch.priceInr) || 0) <= 0) return false;
+
+  const maxStock = getMaxWatchStock(watch.id);
+  if (maxStock <= 0) return false;
 
   const options = getWatchStrapOptions(watch);
   const selectedStrapId = strapOptionId || (options[0] && options[0].id) || "pictured-strap";
   const pricing = getUnitPricesWithStrap(watch, selectedStrapId);
 
   const cart = getHouseOfKalaCart();
+  const currentWatchQty = cart
+    .filter((item) => Number(item.watchId) === Number(watch.id))
+    .reduce((sum, item) => sum + (Number(item.quantity) || 1), 0);
+
+  const remainingStock = Math.max(0, maxStock - currentWatchQty);
+  if (remainingStock <= 0) return false;
+
+  const requestedQty = Math.min(remainingStock, Math.max(1, Number(quantity) || 1));
   const lineKey = `${watch.id}::${pricing.strapId}`;
   const existingIndex = cart.findIndex((item) => item.lineKey === lineKey);
 
   if (existingIndex > -1) {
-    cart[existingIndex].quantity += Math.max(1, Number(quantity) || 1);
+    cart[existingIndex].quantity = (Number(cart[existingIndex].quantity) || 1) + requestedQty;
   } else {
     cart.push({
       lineKey,
@@ -148,7 +166,7 @@ function addWatchToCart(watchId, quantity = 1, strapOptionId = null) {
       extraUsd: pricing.extraUsd,
       unitInr: pricing.unitInr,
       unitUsd: pricing.unitUsd,
-      quantity: Math.max(1, Number(quantity) || 1)
+      quantity: requestedQty
     });
   }
 
@@ -161,9 +179,14 @@ function updateCartItemQuantity(lineKey, delta) {
   const idx = cart.findIndex((item) => item.lineKey === lineKey);
   if (idx === -1) return;
 
-  const nextQty = (Number(cart[idx].quantity) || 1) + delta;
+  const currentQty = Number(cart[idx].quantity) || 1;
+  const maxStock = getMaxWatchStock(cart[idx].watchId);
+  const nextQty = currentQty + delta;
+
   if (nextQty <= 0) {
     cart.splice(idx, 1);
+  } else if (delta > 0 && maxStock > 0 && nextQty > maxStock) {
+    cart[idx].quantity = maxStock;
   } else {
     cart[idx].quantity = nextQty;
   }
@@ -232,6 +255,9 @@ function renderCartPage() {
           ? `${item.strapLabel} (+${formatDualCurrency(item.extraInr, item.extraUsd)})`
           : item.strapLabel;
 
+      const maxStock = getMaxWatchStock(item.watchId);
+      const atMaxStock = maxStock > 0 && qty >= maxStock;
+
       return `
         <article class="watch-card">
           <span class="card-eyebrow">${item.brand}</span>
@@ -243,11 +269,11 @@ function renderCartPage() {
           <p class="card-price">${formatDualCurrency(lineInr, lineUsd)}</p>
           <div class="cart-item-actions">
             <div class="cart-qty-controls">
-              <button type="button" class="btn-primary cart-qty-btn" onclick="updateCartItemQuantity('${item.lineKey}', -1)">−</button>
+              <button type="button" class="btn-primary cart-qty-btn" data-action="dec" data-line-key="${encodeURIComponent(item.lineKey)}">−</button>
               <span class="cart-qty-value">${qty}</span>
-              <button type="button" class="btn-primary cart-qty-btn" onclick="updateCartItemQuantity('${item.lineKey}', 1)">+</button>
+              <button type="button" class="btn-primary cart-qty-btn" data-action="inc" data-line-key="${encodeURIComponent(item.lineKey)}" ${atMaxStock ? "disabled" : ""}>+</button>
             </div>
-            <button type="button" class="nav-link cart-remove-btn" onclick="removeCartItem('${item.lineKey}')">
+            <button type="button" class="nav-link cart-remove-btn" data-action="remove" data-line-key="${encodeURIComponent(item.lineKey)}">
               Remove
             </button>
           </div>
@@ -255,6 +281,18 @@ function renderCartPage() {
       `;
     })
     .join("");
+
+  if (!container.dataset.cartBound) {
+    container.dataset.cartBound = "true";
+    container.addEventListener("click", (event) => {
+      const btn = event.target.closest("button[data-action][data-line-key]");
+      if (!btn || btn.disabled) return;
+      const lineKey = decodeURIComponent(btn.dataset.lineKey);
+      if (btn.dataset.action === "dec") updateCartItemQuantity(lineKey, -1);
+      if (btn.dataset.action === "inc") updateCartItemQuantity(lineKey, 1);
+      if (btn.dataset.action === "remove") removeCartItem(lineKey);
+    });
+  }
 
   if (subtotalDisplay) {
     subtotalDisplay.textContent = formatDualCurrency(totalInr, totalUsd);
