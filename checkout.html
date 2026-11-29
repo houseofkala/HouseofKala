@@ -10,7 +10,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css" />
   <!-- Razorpay Checkout SDK -->
-  <script src="https://checkout.razorpay.com/v1/checkout.js" async></script>
+  <script src="https://checkout.razorpay.com/v1/checkout.js" defer></script>
 </head>
 <body>
 
@@ -255,6 +255,22 @@
     // Replace with your live/test Razorpay Key ID
     const RAZORPAY_KEY_ID = "rzp_test_YourKeyHere";
 
+    function waitForRazorpay(timeoutMs = 3500) {
+      if (typeof window.Razorpay === "function") return Promise.resolve(true);
+      return new Promise((resolve) => {
+        const start = Date.now();
+        const timer = setInterval(() => {
+          if (typeof window.Razorpay === "function") {
+            clearInterval(timer);
+            resolve(true);
+          } else if (Date.now() - start >= timeoutMs) {
+            clearInterval(timer);
+            resolve(false);
+          }
+        }, 100);
+      });
+    }
+
     function getCheckoutTotals() {
       const cart = typeof getHouseOfKalaCart === "function" ? getHouseOfKalaCart() : [];
       let totalInr = 0;
@@ -388,11 +404,12 @@
       }
     }
 
-    function launchBackgroundRazorpay(customerData, totals) {
+    async function launchBackgroundRazorpay(customerData, totals) {
       const statusEl = document.getElementById("checkoutStatusMsg");
-      if (typeof window.Razorpay !== "function") {
+      const ready = await waitForRazorpay();
+      if (!ready || typeof window.Razorpay !== "function") {
         if (statusEl) {
-          statusEl.textContent = "Payment gateway is still loading—please try again in a moment.";
+          statusEl.textContent = "Payment gateway could not load—please check your connection and try again.";
           statusEl.style.display = "block";
         }
         return;
@@ -437,9 +454,7 @@
           if (typeof sendInquiryToGoogleSheet === "function") {
             try {
               await sendInquiryToGoogleSheet(orderPayload);
-            } catch (_) {
-              // Do not block order confirmation if logging fails
-            }
+            } catch (_) {}
           }
 
           try {
@@ -533,7 +548,7 @@
             notes: document.getElementById("checkoutNotes").value.trim()
           };
 
-          launchBackgroundRazorpay(customerData, totals);
+          await launchBackgroundRazorpay(customerData, totals);
         });
       }
     });

@@ -25,6 +25,8 @@ const clientEmailInput = document.getElementById("clientEmail");
 const contactHandleInput = document.getElementById("contactHandle");
 const inquiryContactError = document.getElementById("inquiryContactError");
 
+let savedScrollYBeforeInquiry = 0;
+
 // Lightweight mobile menu support for subpages (byo.html, heritage.html) where script.js isn't loaded
 (function ensureSubpageMobileMenu() {
   if (typeof openMenu === "function" && typeof closeMenu === "function") return;
@@ -133,9 +135,16 @@ function openInquiryModal(options = {}) {
     inquirySubtitle.textContent = "Share your details and preferred way to connect.";
   }
 
+  const prodBackdrop = document.getElementById("productModalBackdrop");
+  const productModalAlreadyOpen = prodBackdrop && prodBackdrop.classList.contains("open");
+
+  if (!productModalAlreadyOpen && document.body.style.overflow !== "hidden") {
+    savedScrollYBeforeInquiry = window.scrollY || 0;
+    document.body.style.overflow = "hidden";
+  }
+
   inquiryModalBackdrop.classList.add("open");
   inquiryModalBackdrop.setAttribute("aria-hidden", "false");
-  document.body.style.overflow = "hidden";
 }
 
 function closeInquiryModal() {
@@ -144,8 +153,13 @@ function closeInquiryModal() {
   inquiryModalBackdrop.classList.remove("open");
   inquiryModalBackdrop.setAttribute("aria-hidden", "true");
   const prodBackdrop = document.getElementById("productModalBackdrop");
-  if (!prodBackdrop || !prodBackdrop.classList.contains("open")) {
+  const productModalStillOpen = prodBackdrop && prodBackdrop.classList.contains("open");
+  if (!productModalStillOpen) {
     document.body.style.overflow = "";
+    if (savedScrollYBeforeInquiry > 0) {
+      window.scrollTo(0, savedScrollYBeforeInquiry);
+      savedScrollYBeforeInquiry = 0;
+    }
   }
 }
 
@@ -157,23 +171,28 @@ async function sendInquiryToGoogleSheet(payload) {
   });
 }
 
-if (clientEmailInput) {
+if (clientEmailInput && !clientEmailInput.dataset.inquiryBound) {
+  clientEmailInput.dataset.inquiryBound = "true";
   clientEmailInput.addEventListener("input", clearInquiryContactError);
 }
 
-if (contactHandleInput) {
+if (contactHandleInput && !contactHandleInput.dataset.inquiryBound) {
+  contactHandleInput.dataset.inquiryBound = "true";
   contactHandleInput.addEventListener("input", clearInquiryContactError);
 }
 
-if (closeInquiryModalBtn) {
+if (closeInquiryModalBtn && !closeInquiryModalBtn.dataset.inquiryBound) {
+  closeInquiryModalBtn.dataset.inquiryBound = "true";
   closeInquiryModalBtn.addEventListener("click", closeInquiryModal);
 }
 
-if (inquiryDoneBtn) {
+if (inquiryDoneBtn && !inquiryDoneBtn.dataset.inquiryBound) {
+  inquiryDoneBtn.dataset.inquiryBound = "true";
   inquiryDoneBtn.addEventListener("click", closeInquiryModal);
 }
 
-if (inquiryModalBackdrop) {
+if (inquiryModalBackdrop && !inquiryModalBackdrop.dataset.inquiryBound) {
+  inquiryModalBackdrop.dataset.inquiryBound = "true";
   inquiryModalBackdrop.addEventListener("click", (e) => {
     if (e.target === inquiryModalBackdrop) {
       closeInquiryModal();
@@ -181,13 +200,17 @@ if (inquiryModalBackdrop) {
   });
 }
 
-document.addEventListener("keydown", (e) => {
-  if (e.key === "Escape" && inquiryModalBackdrop && inquiryModalBackdrop.classList.contains("open")) {
-    closeInquiryModal();
-  }
-});
+if (!document.documentElement.dataset.inquiryEscBound) {
+  document.documentElement.dataset.inquiryEscBound = "true";
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && inquiryModalBackdrop && inquiryModalBackdrop.classList.contains("open")) {
+      closeInquiryModal();
+    }
+  });
+}
 
-if (inquiryForm) {
+if (inquiryForm && !inquiryForm.dataset.inquiryBound) {
+  inquiryForm.dataset.inquiryBound = "true";
   const submitBtn = inquiryForm.querySelector('button[type="submit"]');
   const originalBtnText = submitBtn ? submitBtn.textContent : "Submit";
 

@@ -94,7 +94,7 @@ textarea {
   padding: 0 28px;
   height: var(--header-height);
   display: grid;
-  grid-template-columns: 1fr auto auto;
+  grid-template-columns: minmax(0, 1fr) auto auto;
   align-items: center;
   gap: 32px;
 }
@@ -107,6 +107,7 @@ textarea {
   align-items: center;
   gap: 10px;
   flex-shrink: 0;
+  min-width: 0;
 }
 
 .devanagari {
@@ -162,7 +163,7 @@ textarea {
   justify-self: end;
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 10px;
   flex-shrink: 0;
   min-width: 0;
 }
@@ -176,7 +177,7 @@ textarea {
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  padding: 6px 13px;
+  padding: 6px 12px;
   border-radius: 999px;
   white-space: nowrap;
 }
@@ -192,6 +193,13 @@ textarea {
   letter-spacing: 0.04em;
   padding: 4px 10px 4px 12px;
   border-radius: 20px;
+  max-width: 150px;
+}
+
+.active-brand-badge > span:first-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .active-brand-badge button {
@@ -204,6 +212,7 @@ textarea {
   display: grid;
   place-items: center;
   cursor: pointer;
+  flex-shrink: 0;
 }
 
 .active-brand-badge button svg {
@@ -227,6 +236,7 @@ textarea {
   background: none;
   border: none;
   cursor: pointer;
+  flex-shrink: 0;
   -webkit-tap-highlight-color: transparent;
 }
 
@@ -442,7 +452,6 @@ textarea {
   text-shadow: 0 1px 16px rgba(0, 0, 0, 0.22);
 }
 
-
 .hero-wide-arrow {
   width: clamp(130px, 24vw, 210px);
   height: 16px;
@@ -466,6 +475,7 @@ textarea {
   padding: 13px 32px;
   border-radius: 999px;
   cursor: pointer;
+  max-width: 100%;
   -webkit-tap-highlight-color: transparent;
   transition: background-color 0.25s ease, color 0.25s ease, border-color 0.25s ease;
 }
@@ -549,6 +559,7 @@ textarea {
 .filter-group select {
   appearance: none;
   -webkit-appearance: none;
+  width: 100%;
   background-color: var(--bg-card);
   border: 1px solid var(--border-subtle);
   color: var(--ink-primary);
@@ -633,7 +644,7 @@ textarea {
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
+  gap: 8px;
   margin-top: 12px;
   width: 100%;
 }
@@ -641,11 +652,11 @@ textarea {
 .cart-qty-controls {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
 }
 
 .cart-qty-btn {
-  padding: 4px 12px;
+  padding: 4px 10px;
   font-size: 0.9rem;
 }
 
@@ -658,7 +669,7 @@ textarea {
 .cart-remove-btn {
   text-decoration: underline;
   padding: 4px 0;
-  font-size: 0.92rem;
+  font-size: 0.9rem;
 }
 
 /* =========================================
@@ -743,6 +754,7 @@ textarea {
   border-radius: 22px;
   padding: 28px;
   box-shadow: 0 12px 30px rgba(28, 25, 23, 0.06);
+  min-width: 0;
 }
 
 .checkout-panel-title {
@@ -803,7 +815,7 @@ textarea {
 
 .checkout-item-row {
   display: grid;
-  grid-template-columns: 56px 1fr auto;
+  grid-template-columns: 56px minmax(0, 1fr) auto;
   gap: 12px;
   align-items: center;
 }
@@ -826,19 +838,22 @@ textarea {
   font-weight: 700;
   color: var(--ink-primary);
   line-height: 1.2;
+  overflow-wrap: anywhere;
 }
 
 .checkout-item-meta {
   font-size: 0.92rem;
   color: var(--ink-muted);
   margin-top: 2px;
+  overflow-wrap: anywhere;
 }
 
 .checkout-item-price {
   font-size: 1.05rem;
   font-weight: 700;
   color: var(--ink-primary);
-  white-space: nowrap;
+  text-align: right;
+  overflow-wrap: anywhere;
 }
 
 .checkout-totals {
@@ -906,6 +921,7 @@ textarea {
   flex-direction: column;
   align-items: center;
   text-align: center;
+  min-width: 0;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
   box-shadow: 0 12px 30px rgba(28, 25, 23, 0.08);
@@ -929,6 +945,8 @@ textarea {
   text-transform: uppercase;
   color: var(--crimson);
   margin-bottom: 10px;
+  max-width: 100%;
+  overflow-wrap: anywhere;
 }
 
 .card-media-stage {
@@ -990,12 +1008,16 @@ textarea {
   line-height: 1.18;
   color: var(--ink-primary);
   margin-bottom: 4px;
+  max-width: 100%;
+  overflow-wrap: anywhere;
 }
 
 .card-meta {
   font-size: 0.98rem;
   color: var(--ink-muted);
   margin-bottom: 10px;
+  max-width: 100%;
+  overflow-wrap: anywhere;
 }
 
 .card-price {
@@ -1003,6 +1025,8 @@ textarea {
   font-weight: 700;
   color: var(--ink-primary);
   margin-top: auto;
+  max-width: 100%;
+  overflow-wrap: anywhere;
 }
 
 .card-thumb-strip {
@@ -1023,6 +1047,7 @@ textarea {
   background-color: var(--bg-card);
   overflow: hidden;
   cursor: pointer;
+  flex-shrink: 0;
   -webkit-tap-highlight-color: transparent;
   transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
 }
@@ -1069,13 +1094,14 @@ textarea {
   position: relative;
   width: 100%;
   max-width: 1180px;
-  max-height: 96dvh;
-  overflow: hidden;
+  max-height: 94dvh;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
   background-color: var(--bg-card);
   color: var(--ink-primary);
   border: 1px solid rgba(28, 25, 23, 0.12);
   border-radius: 24px;
-  padding: 12px 34px 16px;
+  padding: 12px 34px 20px;
   box-shadow: 0 28px 70px rgba(28, 25, 23, 0.28);
   animation: modalFadeUp 0.28s cubic-bezier(0.16, 1, 0.3, 1);
 }
@@ -1096,13 +1122,13 @@ textarea {
   justify-content: flex-end;
   align-items: center;
   width: 100%;
-  margin-bottom: 2px;
+  margin-bottom: 4px;
 }
 
 .modal-close-btn {
   flex-shrink: 0;
-  width: 36px;
-  height: 36px;
+  width: 38px;
+  height: 38px;
   padding: 0;
   border-radius: 50%;
   border: none;
@@ -1131,17 +1157,21 @@ textarea {
 
 .modal-grid {
   display: grid;
-  grid-template-columns: 1.15fr 1fr;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
   gap: 32px;
   align-items: center;
 }
 
-.modal-gallery-col {
+.modal-gallery-col,
+.modal-details-col {
   display: flex;
   flex-direction: column;
-  align-items: center;
   width: 100%;
   min-width: 0;
+}
+
+.modal-gallery-col {
+  align-items: center;
 }
 
 .gallery-scroller-wrap {
@@ -1157,12 +1187,12 @@ textarea {
 }
 
 .modal-sold-out-banner {
-  padding: 11px 14px;
-  font-size: 0.84rem;
+  padding: 10px 14px;
+  font-size: 0.82rem;
 }
 
 .product-modal-card.is-sold-out .gallery-zoom-btn {
-  bottom: 48px;
+  bottom: 52px;
 }
 
 .product-modal-card.is-sold-out .modal-slide img {
@@ -1195,7 +1225,7 @@ textarea {
   width: 100%;
   max-width: 100%;
   aspect-ratio: 4 / 5;
-  max-height: calc(96dvh - 86px);
+  max-height: calc(94dvh - 110px);
   overflow-x: auto;
   overflow-y: hidden;
   scroll-snap-type: x mandatory;
@@ -1219,7 +1249,7 @@ textarea {
   display: flex;
   align-items: center;
   justify-content: center;
-  touch-action: pan-x;
+  touch-action: pan-x pan-y;
 }
 
 .modal-slide.is-zoomed {
@@ -1333,6 +1363,8 @@ textarea {
 
 .gallery-dots {
   display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
   gap: 9px;
   margin-top: 8px;
 }
@@ -1369,6 +1401,7 @@ textarea {
   font-weight: 600;
   line-height: 1.06;
   color: var(--ink-primary);
+  overflow-wrap: anywhere;
 }
 
 .modal-price {
@@ -1410,6 +1443,7 @@ textarea {
   color: var(--ink-primary);
   font-weight: 700;
   text-align: right;
+  overflow-wrap: anywhere;
 }
 
 .modal-strap-section {
@@ -1459,7 +1493,7 @@ textarea {
 
 .modal-contact-btn {
   margin-top: 10px;
-  padding: 11px 26px;
+  padding: 11px 20px;
   width: 100%;
   text-align: center;
   background-color: var(--crimson);
@@ -1486,13 +1520,13 @@ textarea {
   justify-content: space-between;
   align-items: center;
   gap: 8px;
-  margin-top: 7px;
+  margin-top: 8px;
 }
 
 .modal-secondary-link {
   background: none;
   border: none;
-  padding: 1px 0;
+  padding: 2px 0;
   font-size: 0.88rem;
   font-weight: 600;
   color: var(--ink-muted);
@@ -1702,6 +1736,7 @@ textarea {
   line-height: 1.15;
   color: var(--ink-primary);
   margin-bottom: 6px;
+  overflow-wrap: anywhere;
 }
 
 .inquiry-subtitle {
@@ -1720,6 +1755,7 @@ textarea {
   display: flex;
   flex-direction: column;
   gap: 6px;
+  min-width: 0;
 }
 
 .inquiry-field label {
@@ -1791,7 +1827,7 @@ textarea {
    ========================================= */
 @media (max-height: 780px) and (min-width: 861px) {
   .modal-photo-track {
-    max-height: calc(96dvh - 76px);
+    max-height: calc(94dvh - 96px);
   }
 
   .spec-row {
@@ -1801,8 +1837,8 @@ textarea {
 
 @media (max-width: 860px) {
   .nav-container {
-    grid-template-columns: 1fr auto;
-    gap: 16px;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 12px;
   }
 
   .main-nav {
@@ -1915,7 +1951,7 @@ textarea {
   }
 
   .modal-photo-track {
-    max-height: 62dvh;
+    max-height: 56dvh;
   }
 
   .modal-title {
@@ -1946,7 +1982,8 @@ textarea {
 
 @media (max-width: 600px) {
   .nav-container {
-    padding: 0 18px;
+    padding: 0 16px;
+    gap: 10px;
   }
 
   .heritage-wall {
@@ -1965,7 +2002,7 @@ textarea {
 
   .card-eyebrow {
     font-size: 0.66rem;
-    letter-spacing: 0.1em;
+    letter-spacing: 0.09em;
     margin-bottom: 8px;
   }
 
@@ -1976,8 +2013,8 @@ textarea {
   }
 
   .sold-out-banner {
-    font-size: 0.66rem;
-    letter-spacing: 0.12em;
+    font-size: 0.64rem;
+    letter-spacing: 0.1em;
     padding: 6px 8px;
   }
 
@@ -1987,11 +2024,11 @@ textarea {
   }
 
   .product-modal-card.is-sold-out .gallery-zoom-btn {
-    bottom: 40px;
+    bottom: 50px;
   }
 
   .card-title {
-    font-size: 1.08rem;
+    font-size: 1.06rem;
     line-height: 1.15;
   }
 
@@ -2001,7 +2038,18 @@ textarea {
   }
 
   .card-price {
-    font-size: 0.94rem;
+    font-size: 0.92rem;
+  }
+
+  .cart-summary-actions {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .cart-summary-actions .btn-primary {
+    flex: 1 1 auto;
+    text-align: center;
+    padding: 12px 20px;
   }
 
   .cart-item-actions {
@@ -2018,6 +2066,19 @@ textarea {
   .gallery-zoom-btn {
     width: 36px;
     height: 36px;
+  }
+
+  .gallery-arrow.prev {
+    left: 8px;
+  }
+
+  .gallery-arrow.next {
+    right: 8px;
+  }
+
+  .gallery-zoom-btn {
+    bottom: 10px;
+    right: 10px;
   }
 
   .site-footer {
@@ -2038,8 +2099,19 @@ textarea {
 
 @media (max-width: 480px) {
   .brand-title {
-    font-size: 1.1rem;
+    font-size: 1.06rem;
     letter-spacing: 0.12em;
+  }
+
+  .mobile-cart-pill {
+    font-size: 0.78rem;
+    padding: 5px 10px;
+  }
+
+  .active-brand-badge {
+    max-width: 112px;
+    font-size: 0.8rem;
+    padding: 3px 8px 3px 10px;
   }
 
   .hero {
@@ -2047,7 +2119,7 @@ textarea {
     padding: 36px 20px 28px;
   }
 
-   .hero-scroll-text {
+  .hero-scroll-text {
     font-size: 1.04rem;
   }
 

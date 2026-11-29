@@ -498,6 +498,7 @@ let activeImageIndex = 0;
 let isSlideZoomed = false;
 let selectedModalStrapId = "pictured-strap";
 let addToCartResetTimer = null;
+let savedScrollYBeforeProductModal = 0;
 
 const el = {
   siteHeader: document.getElementById("siteHeader"),
@@ -533,7 +534,6 @@ const el = {
 
 // =========================================
 // PRICING, GALLERY & SOLD-OUT HELPERS
-// Sold out ONLY comes from CSV / stock, never from items in the cart.
 // =========================================
 function isInquiryOnly(watch) {
   return Boolean(watch) && (Number(watch.priceInr) || 0) <= 0 && (Number(watch.priceUsd) || 0) <= 0;
@@ -1065,9 +1065,13 @@ function openProductModal(watchId, startIndex = 0) {
   renderModalSpecs();
   renderModalStrapSelector(watch);
 
+  if (document.body.style.overflow !== "hidden") {
+    savedScrollYBeforeProductModal = window.scrollY || 0;
+    document.body.style.overflow = "hidden";
+  }
+
   el.modalBackdrop.classList.add("open");
   el.modalBackdrop.setAttribute("aria-hidden", "false");
-  document.body.style.overflow = "hidden";
   if (el.modalCard) el.modalCard.scrollTop = 0;
   jumpGalleryTo(activeImageIndex);
 }
@@ -1079,7 +1083,14 @@ function closeProductModal() {
   jumpGalleryTo(0);
   el.modalBackdrop.classList.remove("open");
   el.modalBackdrop.setAttribute("aria-hidden", "true");
-  document.body.style.overflow = "";
+  const inqBackdrop = document.getElementById("inquiryModalBackdrop");
+  if (!inqBackdrop || !inqBackdrop.classList.contains("open")) {
+    document.body.style.overflow = "";
+    if (savedScrollYBeforeProductModal > 0) {
+      window.scrollTo(0, savedScrollYBeforeProductModal);
+      savedScrollYBeforeProductModal = 0;
+    }
+  }
 }
 
 function updateZoomButton() {
@@ -1144,16 +1155,11 @@ function renderModalGallery() {
     slide.addEventListener("mousemove", (e) => {
       if (slide.classList.contains("is-zoomed")) setZoomOrigin(slide, img, e.clientX, e.clientY);
     });
-    slide.addEventListener(
-      "touchmove",
-      (e) => {
-        if (slide.classList.contains("is-zoomed") && e.touches.length) {
-          e.preventDefault();
-          setZoomOrigin(slide, img, e.touches[0].clientX, e.touches[0].clientY);
-        }
-      },
-      { passive: false }
-    );
+    slide.addEventListener("touchmove", (e) => {
+      if (slide.classList.contains("is-zoomed") && e.touches.length) {
+        setZoomOrigin(slide, img, e.touches[0].clientX, e.touches[0].clientY);
+      }
+    }, { passive: true });
     slide.addEventListener("click", () => {
       if (slide.classList.contains("is-zoomed")) resetSlideZooms();
     });

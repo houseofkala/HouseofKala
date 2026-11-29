@@ -193,7 +193,7 @@
           <div class="gallery-dots" id="galleryDots"></div>
         </div>
 
-        <!-- Right Side: Full Information, Specs, 4-Option Strap Selector & Add to Cart -->
+        <!-- Right Side: Full Information, Specs, Strap Selector & Add to Cart -->
         <div class="modal-details-col">
           <span class="modal-eyebrow" id="modalEyebrow">CURATED ARCHIVE</span>
           <h2 class="modal-title" id="modalTitle">Watch Name</h2>
@@ -202,7 +202,7 @@
 
           <div class="modal-specs-list" id="modalSpecsList"></div>
 
-          <!-- 4-Option Strap Selector -->
+          <!-- Strap Selector -->
           <div class="modal-strap-section" id="modalStrapSection">
             <label for="modalStrapSelect" class="modal-strap-label">Select Strap</label>
             <select id="modalStrapSelect" class="modal-strap-select" onchange="handleModalStrapChange()"></select>
@@ -316,7 +316,7 @@
   <script src="cart.js" defer></script>
   <script src="script.js" defer></script>
   <script src="inquiry.js" defer></script>
-   <script>
+  <script>
     document.addEventListener("DOMContentLoaded", () => {
       const reducedMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
       const header = document.getElementById("siteHeader");
@@ -326,14 +326,12 @@
         if (activeAnimationId !== null) {
           window.cancelAnimationFrame(activeAnimationId);
           activeAnimationId = null;
-          document.documentElement.style.scrollBehavior = "";
         }
       }
 
       window.addEventListener("wheel", cancelActiveScroll, { passive: true });
       window.addEventListener("touchstart", cancelActiveScroll, { passive: true });
 
-      // Silky sinusoidal ease-in-out: gentle pull, effortless middle, zero harsh stop
       function silkEaseInOut(t) {
         return -(Math.cos(Math.PI * t) - 1) / 2;
       }
