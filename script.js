@@ -3,6 +3,8 @@
 // =========================================
 const INVENTORY_SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vTb8RS-WKKUcKK3c2dEKeqzbZu0uNGv-3dF0WBIgPHwvyujYVtDyY6a1UdajhV8IhzFhr-R9KoVxeu-/pub?gid=246360064&single=true&output=csv";
 const STRAPS_REFERENCE_IMAGE = "./images/straps.jpeg";
+const INVENTORY_CACHE_KEY = "house_of_kala_inventory_csv_v1";
+const INVENTORY_CACHE_TTL_MS = 5 * 60 * 1000;
 
 const watches = [
   {
@@ -571,7 +573,7 @@ function isInCart(watchId) {
 }
 
 // =========================================
-// GOOGLE SHEET CSV SYNC
+// GOOGLE SHEET CSV SYNC (WITH SESSION CACHE)
 // =========================================
 function parseCsvRows(csvText) {
   const rows = [];
@@ -609,55 +611,100 @@ function parseCsvRows(csvText) {
   return rows;
 }
 
+function applySheetRowsToWatches(rows) {
+  if (!Array.isArray(rows) || rows.length < 2) return false;
+  const headers = rows[0].map((h) => h.toLowerCase());
+  const idx = {
+    id: headers.indexOf("id"),
+    stock: headers.indexOf("stock"),
+    soldout: headers.indexOf("soldout"),
+    priceinr: headers.indexOf("priceinr"),
+    priceusd: headers.indexOf("priceusd")
+  };
+
+  let changed = false;
+  rows.slice(1).forEach((r) => {
+    const watch = watches.find((w) => Number(w.id) === Number(r[idx.id]));
+    if (!watch) return;
+
+    if (idx.stock > -1 && r[idx.stock] !== "" && !Number.isNaN(Number(r[idx.stock]))) {
+      const nextStock = Number(r[idx.stock]);
+      if (watch.stock !== nextStock) {
+        watch.stock = nextStock;
+        changed = true;
+      }
+    }
+    if (idx.soldout > -1 && r[idx.soldout] !== "") {
+      const flag = r[idx.soldout].toLowerCase();
+      const nextSoldOut = flag === "true" || flag === "1" || flag === "yes";
+      if (watch.soldOut !== nextSoldOut) {
+        watch.soldOut = nextSoldOut;
+        changed = true;
+      }
+    }
+    if (typeof watch.stock === "number" && watch.stock <= 0 && !watch.soldOut) {
+      watch.soldOut = true;
+      changed = true;
+    }
+    if (idx.priceinr > -1 && r[idx.priceinr] !== "" && !Number.isNaN(Number(r[idx.priceinr]))) {
+      const nextInr = Number(r[idx.priceinr]);
+      if (watch.priceInr !== nextInr) {
+        watch.priceInr = nextInr;
+        changed = true;
+      }
+    }
+    if (idx.priceusd > -1 && r[idx.priceusd] !== "" && !Number.isNaN(Number(r[idx.priceusd]))) {
+      const nextUsd = Number(r[idx.priceusd]);
+      if (watch.priceUsd !== nextUsd) {
+        watch.priceUsd = nextUsd;
+        changed = true;
+      }
+    }
+  });
+
+  return changed;
+}
+
 async function syncInventorySheet() {
-  if (!INVENTORY_SHEET_CSV_URL) return;
+  if (!INVENTORY_SHEET_CSV_URL || !el.watchGrid) return;
+
   try {
-    const res = await fetch(INVENTORY_SHEET_CSV_URL, { cache: "no-store" });
+    const cachedRaw = sessionStorage.getItem(INVENTORY_CACHE_KEY);
+    if (cachedRaw) {
+      const cached = JSON.parse(cachedRaw);
+      if (cached && Array.isArray(cached.rows) && Date.now() - cached.savedAt < INVENTORY_CACHE_TTL_MS) {
+        if (applySheetRowsToWatches(cached.rows)) {
+          applyFilters();
+        }
+        return;
+      }
+    }
+  } catch (_) {}
+
+  try {
+    const res = await fetch(INVENTORY_SHEET_CSV_URL);
     if (!res.ok) return;
     const rows = parseCsvRows(await res.text());
     if (rows.length < 2) return;
 
-    const headers = rows[0].map((h) => h.toLowerCase());
-    const idx = {
-      id: headers.indexOf("id"),
-      stock: headers.indexOf("stock"),
-      soldout: headers.indexOf("soldout"),
-      priceinr: headers.indexOf("priceinr"),
-      priceusd: headers.indexOf("priceusd")
-    };
+    try {
+      sessionStorage.setItem(
+        INVENTORY_CACHE_KEY,
+        JSON.stringify({ savedAt: Date.now(), rows })
+      );
+    } catch (_) {}
 
-    rows.slice(1).forEach((r) => {
-      const watch = watches.find((w) => Number(w.id) === Number(r[idx.id]));
-      if (!watch) return;
-
-      if (idx.stock > -1 && r[idx.stock] !== "" && !Number.isNaN(Number(r[idx.stock]))) {
-        watch.stock = Number(r[idx.stock]);
-      }
-      if (idx.soldout > -1 && r[idx.soldout] !== "") {
-        const flag = r[idx.soldout].toLowerCase();
-        watch.soldOut = flag === "true" || flag === "1" || flag === "yes";
-      }
-      if (typeof watch.stock === "number" && watch.stock <= 0) {
-        watch.soldOut = true;
-      }
-      if (idx.priceinr > -1 && r[idx.priceinr] !== "" && !Number.isNaN(Number(r[idx.priceinr]))) {
-        watch.priceInr = Number(r[idx.priceinr]);
-      }
-      if (idx.priceusd > -1 && r[idx.priceusd] !== "" && !Number.isNaN(Number(r[idx.priceusd]))) {
-        watch.priceUsd = Number(r[idx.priceusd]);
-      }
-    });
-
-    applyFilters();
-  } catch (_) {
-    // Keep local watch data if offline or sheet request fails
-  }
+    if (applySheetRowsToWatches(rows)) {
+      applyFilters();
+    }
+  } catch (_) {}
 }
 
 // =========================================
 // NAVIGATION & BRAND MENU
 // =========================================
 function setMenuOpen(open) {
+  if (!el.siteHeader || !el.menuBackdrop) return;
   el.siteHeader.classList.toggle("menu-open", open);
   el.menuBackdrop.classList.toggle("active", open);
   if (el.mobileMenuBtn) el.mobileMenuBtn.setAttribute("aria-expanded", String(open));
@@ -681,7 +728,7 @@ document.querySelectorAll(".main-nav .nav-item:not(#watchmakersTrigger), .brand-
 });
 
 document.addEventListener("mouseover", (e) => {
-  if (window.innerWidth > 860 && el.siteHeader.classList.contains("menu-open") && !e.target.closest(".site-header")) {
+  if (window.innerWidth > 860 && el.siteHeader && el.siteHeader.classList.contains("menu-open") && !e.target.closest(".site-header")) {
     setMenuOpen(false);
   }
 });
@@ -700,6 +747,7 @@ if (el.menuBackdrop) {
 // FILTERING, SORTING & CATALOG RENDERING
 // =========================================
 function updateBrandHeader() {
+  if (!el.activeBrandBadge || !el.badgeText || !el.catalogHeading) return;
   const filtered = selectedBrand !== "all";
   el.activeBrandBadge.style.display = filtered ? "inline-flex" : "none";
   if (filtered) el.badgeText.textContent = selectedBrand;
@@ -711,7 +759,8 @@ function selectBrandFromMenu(brand) {
   setMenuOpen(false);
   updateBrandHeader();
   applyFilters();
-  document.getElementById("catalog").scrollIntoView({ behavior: "smooth" });
+  const catalogEl = document.getElementById("catalog");
+  if (catalogEl) catalogEl.scrollIntoView({ behavior: "smooth" });
 }
 
 function filterByBrand(brand) {
@@ -722,18 +771,25 @@ function filterByBrand(brand) {
 
 function resetAllFilters() {
   selectedBrand = "all";
-  document.getElementById("movementFilter").value = "all";
-  document.getElementById("conditionFilter").value = "all";
-  document.getElementById("priceSort").value = "featured";
+  const movementEl = document.getElementById("movementFilter");
+  const conditionEl = document.getElementById("conditionFilter");
+  const sortEl = document.getElementById("priceSort");
+  if (movementEl) movementEl.value = "all";
+  if (conditionEl) conditionEl.value = "all";
+  if (sortEl) sortEl.value = "featured";
   updateBrandHeader();
   applyFilters();
 }
 
 function applyFilters() {
   if (!el.watchGrid) return;
-  const movement = document.getElementById("movementFilter").value;
-  const condition = document.getElementById("conditionFilter").value;
-  const sortOrder = document.getElementById("priceSort").value;
+  const movementEl = document.getElementById("movementFilter");
+  const conditionEl = document.getElementById("conditionFilter");
+  const sortEl = document.getElementById("priceSort");
+
+  const movement = movementEl ? movementEl.value : "all";
+  const condition = conditionEl ? conditionEl.value : "all";
+  const sortOrder = sortEl ? sortEl.value : "featured";
 
   const list = watches.filter(
     (w) =>
@@ -769,7 +825,10 @@ function handleCardThumbClick(event, watchId, index) {
 }
 
 function renderWatches(list) {
-  el.itemCount.textContent = `Showing ${list.length} curated ${list.length === 1 ? "watch" : "watches"}`;
+  if (!el.watchGrid) return;
+  if (el.itemCount) {
+    el.itemCount.textContent = `Showing ${list.length} curated ${list.length === 1 ? "watch" : "watches"}`;
+  }
 
   if (!list.length) {
     el.watchGrid.innerHTML = `
@@ -873,7 +932,7 @@ function renderModalStrapSelector(watch) {
 }
 
 function updateModalPricingForStrap() {
-  if (!activeWatch || isSoldOut(activeWatch) || isInquiryOnly(activeWatch)) return;
+  if (!activeWatch || isSoldOut(activeWatch) || isInquiryOnly(activeWatch) || !el.modalPrice) return;
   const pricing = getStrapPricing(activeWatch, selectedModalStrapId);
   el.modalPrice.textContent = formatPriceText(pricing.unitInr, pricing.unitUsd);
 
@@ -963,6 +1022,7 @@ function jumpGalleryTo(index) {
 }
 
 function openProductModal(watchId, startIndex = 0) {
+  if (!el.modalBackdrop) return;
   const watch = watches.find((w) => Number(w.id) === Number(watchId));
   if (!watch) return;
 
@@ -978,12 +1038,14 @@ function openProductModal(watchId, startIndex = 0) {
   if (el.modalCard) el.modalCard.classList.toggle("is-sold-out", soldOut);
   syncModalSoldOutBanner(soldOut);
 
-  el.modalEyebrow.textContent = `${watch.brand} • ${watch.year}`;
-  el.modalTitle.textContent = watch.name;
-  el.modalPrice.innerHTML =
-    soldOut && !inquiryOnly
-      ? `<span class="modal-price-strike">${formatWatchPrice(watch)}</span> <span class="modal-sold-out-tag">Sold Out</span>`
-      : formatWatchPrice(watch);
+  if (el.modalEyebrow) el.modalEyebrow.textContent = `${watch.brand} • ${watch.year}`;
+  if (el.modalTitle) el.modalTitle.textContent = watch.name;
+  if (el.modalPrice) {
+    el.modalPrice.innerHTML =
+      soldOut && !inquiryOnly
+        ? `<span class="modal-price-strike">${formatWatchPrice(watch)}</span> <span class="modal-sold-out-tag">Sold Out</span>`
+        : formatWatchPrice(watch);
+  }
 
   if (el.modalAddToCartBtn) {
     el.modalAddToCartBtn.classList.remove("is-added");
@@ -998,7 +1060,7 @@ function openProductModal(watchId, startIndex = 0) {
     el.modalViewCartLink.style.display = count > 0 ? "inline-block" : "none";
   }
 
-  el.modalDescription.textContent = watch.description;
+  if (el.modalDescription) el.modalDescription.textContent = watch.description;
   renderModalGallery();
   renderModalSpecs();
   renderModalStrapSelector(watch);
@@ -1011,6 +1073,7 @@ function openProductModal(watchId, startIndex = 0) {
 }
 
 function closeProductModal() {
+  if (!el.modalBackdrop) return;
   clearTimeout(addToCartResetTimer);
   resetSlideZooms();
   jumpGalleryTo(0);
@@ -1030,6 +1093,7 @@ function updateZoomButton() {
 }
 
 function resetSlideZooms() {
+  if (!el.photoTrack) return;
   isSlideZoomed = false;
   el.photoTrack.querySelectorAll(".modal-slide").forEach((slide) => {
     slide.classList.remove("is-zoomed");
@@ -1040,6 +1104,7 @@ function resetSlideZooms() {
 }
 
 function toggleSlideZoom() {
+  if (!el.photoTrack) return;
   const slide = el.photoTrack.querySelectorAll(".modal-slide")[activeImageIndex];
   if (!slide) return;
   isSlideZoomed = !isSlideZoomed;
@@ -1058,6 +1123,7 @@ function setZoomOrigin(slide, img, clientX, clientY) {
 }
 
 function renderModalGallery() {
+  if (!el.photoTrack || !el.galleryDots || !activeWatch) return;
   const imgs = getGalleryImages(activeWatch);
   isSlideZoomed = false;
   updateZoomButton();
@@ -1107,11 +1173,12 @@ function renderModalGallery() {
     .join("");
 
   const multi = imgs.length > 1;
-  el.prevImgBtn.style.display = multi ? "grid" : "none";
-  el.nextImgBtn.style.display = multi ? "grid" : "none";
+  if (el.prevImgBtn) el.prevImgBtn.style.display = multi ? "grid" : "none";
+  if (el.nextImgBtn) el.nextImgBtn.style.display = multi ? "grid" : "none";
 }
 
 function scrollToGalleryIndex(index) {
+  if (!el.photoTrack || !activeWatch) return;
   const imgs = getGalleryImages(activeWatch);
   if (!imgs.length) return;
   resetSlideZooms();
@@ -1121,12 +1188,14 @@ function scrollToGalleryIndex(index) {
 }
 
 function updateDots() {
+  if (!el.galleryDots) return;
   el.galleryDots.querySelectorAll(".gallery-dot").forEach((dot, i) => {
     dot.classList.toggle("active", i === activeImageIndex);
   });
 }
 
 function renderModalSpecs() {
+  if (!el.modalSpecsList || !activeWatch) return;
   const specs = [
     ["Watchmaker", activeWatch.brand],
     ["Era / Year", activeWatch.year],
@@ -1196,6 +1265,6 @@ document.addEventListener("keydown", (e) => {
   }
 });
 
-// Start catalog render and sync live sheet updates
+// Start catalog render and sync live sheet updates (with session caching)
 applyFilters();
 syncInventorySheet();

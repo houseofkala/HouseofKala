@@ -104,7 +104,9 @@ function getHouseOfKalaCart() {
 }
 
 function saveHouseOfKalaCart(cartItems) {
-  localStorage.setItem(HOK_CART_KEY, JSON.stringify(cartItems));
+  try {
+    localStorage.setItem(HOK_CART_KEY, JSON.stringify(cartItems));
+  } catch (_) {}
   syncCartCounters();
 }
 
@@ -305,7 +307,4 @@ function renderCartPage() {
 document.addEventListener("DOMContentLoaded", () => {
   syncCartCounters();
   renderCartPage();
-  if (typeof syncInventorySheet === "function") {
-    syncInventorySheet();
-  }
 });

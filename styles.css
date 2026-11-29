@@ -354,7 +354,6 @@ textarea {
   background-repeat: no-repeat;
   filter: blur(16px) saturate(1.06);
   transform: scale(1.12);
-  will-change: transform, filter;
   z-index: 0;
 }
 
@@ -1556,7 +1555,6 @@ textarea {
   background-repeat: no-repeat;
   filter: blur(16px) saturate(1.06);
   transform: scale(1.12);
-  will-change: transform, filter;
   z-index: 0;
 }
 
