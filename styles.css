@@ -149,9 +149,10 @@ textarea {
 }
 
 .nav-link:hover,
-.site-header.menu-open .nav-link {
+.site-header.menu-open #watchmakersTrigger > .nav-link {
   color: var(--crimson);
 }
+
 
 .chevron {
   font-size: 0.8rem;
@@ -852,7 +853,7 @@ textarea {
 
 .watch-card {
   position: relative;
-  background-color: var(--bg-card);
+  background-color: var(--bg-beige);
   color: var(--ink-primary);
   border-radius: 22px;
   padding: 16px 16px 22px;
@@ -863,11 +864,12 @@ textarea {
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
   box-shadow: 0 12px 30px rgba(28, 25, 23, 0.08);
-  border: 1px solid rgba(28, 25, 23, 0.08);
-  transition: box-shadow 0.25s ease, border-color 0.25s ease, transform 0.25s ease;
+  border: 1px solid rgba(28, 25, 23, 0.1);
+  transition: box-shadow 0.25s ease, border-color 0.25s ease, transform 0.25s ease, background-color 0.25s ease;
 }
 
 .watch-card:hover {
+  background-color: var(--bg-beige);
   transform: translateY(-2px);
   border-color: var(--crimson);
   box-shadow:
@@ -889,7 +891,7 @@ textarea {
   width: 100%;
   aspect-ratio: 4 / 5;
   border-radius: 16px;
-  background-color: var(--bg-beige);
+  background-color: var(--bg-card);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -973,7 +975,7 @@ textarea {
   padding: 0;
   border-radius: 8px;
   border: 1px solid var(--border-subtle);
-  background-color: var(--bg-beige);
+  background-color: var(--bg-card);
   overflow: hidden;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
