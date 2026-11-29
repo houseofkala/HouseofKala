@@ -249,6 +249,7 @@
   </footer>
 
   <script src="cart.js" defer></script>
+  <script src="script.js" defer></script>
   <script src="inquiry.js" defer></script>
   <script>
     // Replace with your live/test Razorpay Key ID
@@ -327,6 +328,66 @@
       if (totalEl) totalEl.textContent = formatted;
     }
 
+    async function verifyCartStockBeforePayment(cart) {
+      const csvUrl = typeof INVENTORY_SHEET_CSV_URL === "string" ? INVENTORY_SHEET_CSV_URL : "";
+      const parser = typeof parseCsvRows === "function" ? parseCsvRows : null;
+
+      if (!csvUrl || !parser || typeof watches === "undefined") {
+        return { ok: true };
+      }
+
+      try {
+        const res = await fetch(csvUrl, { cache: "no-store" });
+        if (!res.ok) return { ok: true };
+        const rows = parser(await res.text());
+        if (!Array.isArray(rows) || rows.length < 2) return { ok: true };
+
+        const headers = rows[0].map((h) => String(h || "").trim().toLowerCase());
+        const idIdx = headers.indexOf("id");
+        const stockIdx = headers.indexOf("stock");
+        const soldOutIdx = headers.indexOf("soldout");
+
+        const sheetById = new Map();
+        rows.slice(1).forEach((r) => {
+          const watchId = Number(r[idIdx]);
+          if (!Number.isNaN(watchId)) {
+            sheetById.set(watchId, r);
+          }
+        });
+
+        for (const item of cart) {
+          const watchId = Number(item.watchId);
+          const localWatch = watches.find((w) => Number(w.id) === watchId);
+          const row = sheetById.get(watchId);
+
+          let stock = localWatch && typeof localWatch.stock === "number" ? localWatch.stock : 1;
+          let soldOut = Boolean(localWatch && localWatch.soldOut);
+
+          if (row) {
+            if (stockIdx > -1 && row[stockIdx] !== "" && !Number.isNaN(Number(row[stockIdx]))) {
+              stock = Number(row[stockIdx]);
+            }
+            if (soldOutIdx > -1 && row[soldOutIdx] !== "") {
+              const flag = String(row[soldOutIdx]).trim().toLowerCase();
+              soldOut = flag === "true" || flag === "1" || flag === "yes";
+            }
+          }
+
+          const neededQty = Number(item.quantity) || 1;
+          if (soldOut || stock < neededQty) {
+            return {
+              ok: false,
+              message: `${item.name} is no longer available. Please return to your cart and remove it before paying.`
+            };
+          }
+        }
+
+        return { ok: true };
+      } catch (_) {
+        return { ok: true };
+      }
+    }
+
     function launchBackgroundRazorpay(customerData, totals) {
       const statusEl = document.getElementById("checkoutStatusMsg");
       if (typeof window.Razorpay !== "function") {
@@ -381,9 +442,14 @@
             }
           }
 
+          try {
+            sessionStorage.removeItem("house_of_kala_inventory_csv_v1");
+          } catch (_) {}
+
           if (typeof clearHouseOfKalaCart === "function") {
             clearHouseOfKalaCart();
           }
+
           const contentGrid = document.getElementById("checkoutContentGrid");
           const successPanel = document.getElementById("checkoutSuccessPanel");
           const successDetails = document.getElementById("checkoutSuccessDetails");
@@ -413,9 +479,10 @@
 
       const form = document.getElementById("checkoutForm");
       if (form) {
-        form.addEventListener("submit", (e) => {
+        form.addEventListener("submit", async (e) => {
           e.preventDefault();
           const statusEl = document.getElementById("checkoutStatusMsg");
+          const submitBtn = document.getElementById("placeOrderBtn");
           if (statusEl) statusEl.style.display = "none";
 
           const totals = getCheckoutTotals();
@@ -430,6 +497,26 @@
           if ((Number(totals.totalInr) || 0) <= 0) {
             if (statusEl) {
               statusEl.textContent = "Cart total must be greater than ₹0 to complete online checkout.";
+              statusEl.style.display = "block";
+            }
+            return;
+          }
+
+          if (submitBtn) {
+            submitBtn.disabled = true;
+            submitBtn.textContent = "Checking Availability...";
+          }
+
+          const stockCheck = await verifyCartStockBeforePayment(totals.cart);
+
+          if (submitBtn) {
+            submitBtn.disabled = false;
+            submitBtn.textContent = "Continue to Payment";
+          }
+
+          if (!stockCheck.ok) {
+            if (statusEl) {
+              statusEl.textContent = stockCheck.message;
               statusEl.style.display = "block";
             }
             return;

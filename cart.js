@@ -2,9 +2,11 @@
 // HOUSE OF KĀLA — SHARED CART & STRAP LOGIC
 // Persists cart items in localStorage across
 // index.html, cart.html, and checkout.html
+// Automatically clears carts older than 2 hours
 // =========================================
 
 const HOK_CART_KEY = "house_of_kala_cart_v1";
+const HOK_CART_TTL_MS = 2 * 60 * 60 * 1000; // 2 hours
 
 // Strap options (update extraInr / extraUsd here when charging extra for straps)
 const DROPDOWN_STRAP_OPTIONS = [
@@ -93,21 +95,49 @@ function getUnitPricesWithStrap(watch, strapOptionId) {
   };
 }
 
-// --- Cart Storage & State ---
+// --- Cart Storage & State (With 2-Hour Expiration) ---
+function saveHouseOfKalaCart(cartItems) {
+  try {
+    const items = Array.isArray(cartItems) ? cartItems : [];
+    if (!items.length) {
+      localStorage.removeItem(HOK_CART_KEY);
+    } else {
+      localStorage.setItem(
+        HOK_CART_KEY,
+        JSON.stringify({
+          savedAt: Date.now(),
+          items
+        })
+      );
+    }
+  } catch (_) {}
+  syncCartCounters();
+}
+
 function getHouseOfKalaCart() {
   try {
-    const parsed = JSON.parse(localStorage.getItem(HOK_CART_KEY) || "[]");
-    return Array.isArray(parsed) ? parsed : [];
+    const raw = localStorage.getItem(HOK_CART_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+
+    // Migrate legacy array format seamlessly
+    if (Array.isArray(parsed)) {
+      saveHouseOfKalaCart(parsed);
+      return parsed;
+    }
+
+    if (!parsed || !Array.isArray(parsed.items)) return [];
+    const savedAt = Number(parsed.savedAt) || 0;
+
+    if (!savedAt || Date.now() - savedAt > HOK_CART_TTL_MS) {
+      localStorage.removeItem(HOK_CART_KEY);
+      return [];
+    }
+
+    return parsed.items;
   } catch (_) {
     return [];
   }
-}
-
-function saveHouseOfKalaCart(cartItems) {
-  try {
-    localStorage.setItem(HOK_CART_KEY, JSON.stringify(cartItems));
-  } catch (_) {}
-  syncCartCounters();
 }
 
 function getCartTotalCount(cartItems = getHouseOfKalaCart()) {
@@ -307,4 +337,11 @@ function renderCartPage() {
 document.addEventListener("DOMContentLoaded", () => {
   syncCartCounters();
   renderCartPage();
+});
+
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "visible") {
+    syncCartCounters();
+    renderCartPage();
+  }
 });
