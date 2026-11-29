@@ -6,7 +6,7 @@
 
 const HOK_CART_KEY = "house_of_kala_cart_v1";
 
-// Dropdown strap options from straps.jpeg (all priced at 0 extra for now)
+// Strap options (update extraInr / extraUsd here when charging extra for straps)
 const DROPDOWN_STRAP_OPTIONS = [
   { id: "black-woven-nylon", label: "Black Woven Nylon Strap", extraInr: 0, extraUsd: 0 },
   { id: "black-matte-fabric", label: "Black Matte Canvas / Fabric Strap", extraInr: 0, extraUsd: 0 },
@@ -14,12 +14,33 @@ const DROPDOWN_STRAP_OPTIONS = [
   { id: "brown-croc-leather", label: "Brown Croc-Embossed Leather Strap", extraInr: 0, extraUsd: 0 }
 ];
 
+// --- Helpers ---
+function findWatch(watchId) {
+  if (typeof watches === "undefined") return null;
+  return watches.find((w) => Number(w.id) === Number(watchId)) || null;
+}
+
+function getStock(watch) {
+  if (!watch) return 0;
+  return typeof watch.stock === "number" ? Math.max(0, watch.stock) : 1;
+}
+
+function formatDualCurrency(inr, usd) {
+  return `₹${Number(inr || 0).toLocaleString("en-IN")} • $${Number(usd || 0).toLocaleString("en-US")}`;
+}
+
+// Sold out ONLY comes from inventory/CSV data, never from items in a cart
+function isWatchUnavailableOrInCart(watch) {
+  if (!watch) return true;
+  return Boolean(watch.soldOut) || getStock(watch) <= 0;
+}
+
+// --- Strap Helpers ---
 function watchHasSteelBracelet(watch) {
   if (!watch) return false;
-  if (watch.allowStrapSelection === false) return true;
-  if (watch.allowStrapSelection === true) return false;
-  const strapText = (watch.bracelet || "").toLowerCase();
-  return strapText.includes("steel") || strapText.includes("link bracelet");
+  if (typeof watch.allowStrapSelection === "boolean") return !watch.allowStrapSelection;
+  const strap = (watch.bracelet || "").toLowerCase();
+  return strap.includes("steel") || strap.includes("link bracelet");
 }
 
 function getWatchStrapOptions(watch) {
@@ -31,34 +52,53 @@ function getWatchStrapOptions(watch) {
     return [
       {
         id: "original-steel",
-        label: watch && watch.bracelet ? watch.bracelet : "Stainless Steel Bracelet",
+        label: (watch && watch.bracelet) || "Stainless Steel Bracelet",
         extraInr: 0,
         extraUsd: 0
       }
     ];
   }
 
-  const picturedLabel = watch && watch.bracelet ? `${watch.bracelet} (As Pictured)` : "Strap As Pictured";
-  const firstOption = {
+  const currentBracelet = (watch && watch.bracelet) || "";
+  const picturedOption = {
     id: "pictured-strap",
-    label: picturedLabel,
+    label: currentBracelet ? `${currentBracelet} (As Pictured)` : "Strap As Pictured",
     extraInr: 0,
     extraUsd: 0
   };
 
   const extraOptions = DROPDOWN_STRAP_OPTIONS.filter(
-    (opt) => opt.label.toLowerCase() !== (watch && watch.bracelet ? watch.bracelet.toLowerCase() : "")
-  );
+    (opt) => opt.label.toLowerCase() !== currentBracelet.toLowerCase()
+  ).map((opt) => ({ ...opt }));
 
-  return [firstOption, ...extraOptions.map((opt) => ({ ...opt }))];
+  return [picturedOption, ...extraOptions];
 }
 
+function getUnitPricesWithStrap(watch, strapOptionId) {
+  const baseInr = Number(watch.priceInr) || 0;
+  const baseUsd = Number(watch.priceUsd) || 0;
+  const options = getWatchStrapOptions(watch);
+  const chosen = options.find((opt) => opt.id === strapOptionId) || options[0];
+
+  const extraInr = Number(chosen && chosen.extraInr) || 0;
+  const extraUsd = Number(chosen && chosen.extraUsd) || 0;
+
+  return {
+    unitInr: baseInr + extraInr,
+    unitUsd: baseUsd + extraUsd,
+    extraInr,
+    extraUsd,
+    strapLabel: (chosen && chosen.label) || watch.bracelet || "Standard Strap",
+    strapId: (chosen && chosen.id) || "pictured-strap"
+  };
+}
+
+// --- Cart Storage & State ---
 function getHouseOfKalaCart() {
   try {
-    const raw = localStorage.getItem(HOK_CART_KEY);
-    const parsed = raw ? JSON.parse(raw) : [];
+    const parsed = JSON.parse(localStorage.getItem(HOK_CART_KEY) || "[]");
     return Array.isArray(parsed) ? parsed : [];
-  } catch (err) {
+  } catch (_) {
     return [];
   }
 }
@@ -76,81 +116,48 @@ function isWatchInCart(watchId, cartItems = getHouseOfKalaCart()) {
   return cartItems.some((item) => Number(item.watchId) === Number(watchId));
 }
 
-function isWatchUnavailableOrInCart(watch) {
-  if (!watch) return true;
-  const stockCount = typeof watch.stock === "number" ? watch.stock : 1;
-  return Boolean(watch.soldOut) || stockCount <= 0 || isWatchInCart(watch.id);
-}
-
 function getMaxWatchStock(watchId) {
-  if (typeof watches === "undefined") return 1;
-  const watch = watches.find((w) => Number(w.id) === Number(watchId));
-  if (!watch) return 1;
-  return typeof watch.stock === "number" ? Math.max(0, watch.stock) : 1;
+  return getStock(findWatch(watchId));
 }
 
 function syncCartCounters() {
   const count = getCartTotalCount();
+  const labelWithCount = count > 0 ? `Cart (${count})` : "Cart";
+  const pillLabel = count > 0 ? `Cart • ${count}` : "Cart";
+
   const navCartLink = document.getElementById("navCartLink");
   const mobileCartPill = document.getElementById("mobileCartPill");
   const mobileMenuCartLink = document.getElementById("mobileMenuCartLink");
 
-  if (navCartLink) {
-    navCartLink.textContent = count > 0 ? `Cart (${count})` : "Cart";
-  }
-  if (mobileCartPill) {
-    mobileCartPill.textContent = count > 0 ? `Cart • ${count}` : "Cart";
-  }
-  if (mobileMenuCartLink) {
-    mobileMenuCartLink.textContent = count > 0 ? `Cart (${count})` : "Cart";
-  }
+  if (navCartLink) navCartLink.textContent = labelWithCount;
+  if (mobileCartPill) mobileCartPill.textContent = pillLabel;
+  if (mobileMenuCartLink) mobileMenuCartLink.textContent = labelWithCount;
 }
 
-function getUnitPricesWithStrap(watch, strapOptionId) {
-  const baseInr = Number(watch.priceInr) || 0;
-  const baseUsd = Number(watch.priceUsd) || 0;
-  const options = getWatchStrapOptions(watch);
-  const chosen = options.find((opt) => opt.id === strapOptionId) || options[0];
-
-  const extraInr = chosen ? Number(chosen.extraInr) || 0 : 0;
-  const extraUsd = chosen ? Number(chosen.extraUsd) || 0 : 0;
-
-  return {
-    unitInr: baseInr + extraInr,
-    unitUsd: baseUsd + extraUsd,
-    extraInr,
-    extraUsd,
-    strapLabel: chosen ? chosen.label : watch.bracelet || "Standard Strap",
-    strapId: chosen ? chosen.id : "pictured-strap"
-  };
-}
-
+// --- Cart Actions ---
 function addWatchToCart(watchId, quantity = 1, strapOptionId = null) {
-  if (typeof watches === "undefined") return false;
-  const watch = watches.find((w) => Number(w.id) === Number(watchId));
+  const watch = findWatch(watchId);
   if (!watch || watch.soldOut || (Number(watch.priceInr) || 0) <= 0) return false;
 
-  const maxStock = getMaxWatchStock(watch.id);
+  const maxStock = getStock(watch);
   if (maxStock <= 0) return false;
 
-  const options = getWatchStrapOptions(watch);
-  const selectedStrapId = strapOptionId || (options[0] && options[0].id) || "pictured-strap";
-  const pricing = getUnitPricesWithStrap(watch, selectedStrapId);
-
   const cart = getHouseOfKalaCart();
-  const currentWatchQty = cart
+  const qtyInCart = cart
     .filter((item) => Number(item.watchId) === Number(watch.id))
     .reduce((sum, item) => sum + (Number(item.quantity) || 1), 0);
 
-  const remainingStock = Math.max(0, maxStock - currentWatchQty);
+  const remainingStock = Math.max(0, maxStock - qtyInCart);
   if (remainingStock <= 0) return false;
 
-  const requestedQty = Math.min(remainingStock, Math.max(1, Number(quantity) || 1));
+  const addQty = Math.min(remainingStock, Math.max(1, Number(quantity) || 1));
+  const options = getWatchStrapOptions(watch);
+  const pricing = getUnitPricesWithStrap(watch, strapOptionId || (options[0] && options[0].id));
   const lineKey = `${watch.id}::${pricing.strapId}`;
-  const existingIndex = cart.findIndex((item) => item.lineKey === lineKey);
 
-  if (existingIndex > -1) {
-    cart[existingIndex].quantity = (Number(cart[existingIndex].quantity) || 1) + requestedQty;
+  const existing = cart.find((item) => item.lineKey === lineKey);
+  if (existing) {
+    existing.quantity = (Number(existing.quantity) || 1) + addQty;
   } else {
     cart.push({
       lineKey,
@@ -166,7 +173,7 @@ function addWatchToCart(watchId, quantity = 1, strapOptionId = null) {
       extraUsd: pricing.extraUsd,
       unitInr: pricing.unitInr,
       unitUsd: pricing.unitUsd,
-      quantity: requestedQty
+      quantity: addQty
     });
   }
 
@@ -185,10 +192,10 @@ function updateCartItemQuantity(lineKey, delta) {
 
   if (nextQty <= 0) {
     cart.splice(idx, 1);
-  } else if (delta > 0 && maxStock > 0 && nextQty > maxStock) {
-    cart[idx].quantity = maxStock;
+  } else if (delta > 0 && maxStock <= 0) {
+    return;
   } else {
-    cart[idx].quantity = nextQty;
+    cart[idx].quantity = maxStock > 0 ? Math.min(maxStock, nextQty) : nextQty;
   }
 
   saveHouseOfKalaCart(cart);
@@ -196,8 +203,7 @@ function updateCartItemQuantity(lineKey, delta) {
 }
 
 function removeCartItem(lineKey) {
-  const nextCart = getHouseOfKalaCart().filter((item) => item.lineKey !== lineKey);
-  saveHouseOfKalaCart(nextCart);
+  saveHouseOfKalaCart(getHouseOfKalaCart().filter((item) => item.lineKey !== lineKey));
   renderCartPage();
 }
 
@@ -206,10 +212,7 @@ function clearHouseOfKalaCart() {
   renderCartPage();
 }
 
-function formatDualCurrency(inr, usd) {
-  return `₹${Number(inr || 0).toLocaleString("en-IN")} • $${Number(usd || 0).toLocaleString("en-US")}`;
-}
-
+// --- Cart Page Rendering ---
 function renderCartPage() {
   const container = document.getElementById("cartItemsContainer");
   const summaryPanel = document.getElementById("cartSummaryPanel");
@@ -226,7 +229,7 @@ function renderCartPage() {
     summaryText.textContent = `${totalCount} ${totalCount === 1 ? "item" : "items"} in cart`;
   }
 
-  if (cart.length === 0) {
+  if (!cart.length) {
     if (summaryPanel) summaryPanel.style.display = "none";
     container.innerHTML = `
       <div style="grid-column: 1 / -1; text-align: center; padding: 60px 20px;">
@@ -250,13 +253,13 @@ function renderCartPage() {
       totalInr += lineInr;
       totalUsd += lineUsd;
 
-      const strapNote =
-        item.extraInr > 0 || item.extraUsd > 0
-          ? `${item.strapLabel} (+${formatDualCurrency(item.extraInr, item.extraUsd)})`
-          : item.strapLabel;
+      const hasExtra = (Number(item.extraInr) || 0) > 0 || (Number(item.extraUsd) || 0) > 0;
+      const strapNote = hasExtra
+        ? `${item.strapLabel} (+${formatDualCurrency(item.extraInr, item.extraUsd)})`
+        : item.strapLabel;
 
       const maxStock = getMaxWatchStock(item.watchId);
-      const atMaxStock = maxStock > 0 && qty >= maxStock;
+      const canIncrease = maxStock > 1 && qty < maxStock;
 
       return `
         <article class="watch-card">
@@ -265,13 +268,13 @@ function renderCartPage() {
             <img src="${item.image}" alt="${item.name}" loading="lazy" />
           </div>
           <h3 class="card-title">${item.name}</h3>
-          <p class="card-meta">Strap: ${strapNote}</p>
+          <p class="card-meta">Strap: ${strapNote} • CSV Stock: ${maxStock}</p>
           <p class="card-price">${formatDualCurrency(lineInr, lineUsd)}</p>
           <div class="cart-item-actions">
             <div class="cart-qty-controls">
               <button type="button" class="btn-primary cart-qty-btn" data-action="dec" data-line-key="${encodeURIComponent(item.lineKey)}">−</button>
               <span class="cart-qty-value">${qty}</span>
-              <button type="button" class="btn-primary cart-qty-btn" data-action="inc" data-line-key="${encodeURIComponent(item.lineKey)}" ${atMaxStock ? "disabled" : ""}>+</button>
+              <button type="button" class="btn-primary cart-qty-btn" data-action="inc" data-line-key="${encodeURIComponent(item.lineKey)}" ${canIncrease ? "" : "disabled"}>+</button>
             </div>
             <button type="button" class="nav-link cart-remove-btn" data-action="remove" data-line-key="${encodeURIComponent(item.lineKey)}">
               Remove
@@ -302,4 +305,7 @@ function renderCartPage() {
 document.addEventListener("DOMContentLoaded", () => {
   syncCartCounters();
   renderCartPage();
+  if (typeof syncInventorySheet === "function") {
+    syncInventorySheet();
+  }
 });
