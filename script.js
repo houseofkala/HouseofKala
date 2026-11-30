@@ -1274,3 +1274,244 @@ document.addEventListener("keydown", (e) => {
 // Start catalog render and sync live sheet updates (with session caching)
 applyFilters();
 syncInventorySheet();
+
+// =========================================
+// HERO WATCH MAGNIFICATION DOCK
+// (NON-OVERLAPPING PUSH + AMBIENT CRIMSON GLOW)
+// =========================================
+function initHeroWatchDock() {
+  const scroller = document.getElementById("heroDockScroller");
+  const track = document.getElementById("heroDockTrack");
+  const caption = document.getElementById("heroDockCaption");
+  const glow = document.getElementById("heroDockGlow");
+  if (!scroller || !track || typeof watches === "undefined") return;
+
+  const desktopMedia = window.matchMedia("(min-width: 1100px) and (hover: hover) and (pointer: fine)");
+  const MAX_SCALE = 1.55;
+  const INFLUENCE_PX = 150;
+  const GAP_PX = 10;
+  const SMOOTHING = 0.22;
+
+  track.innerHTML = watches
+    .map((w) => {
+      const firstImg = (w.images && w.images[0]) || "";
+      return `
+        <button
+          type="button"
+          class="hero-dock-item"
+          role="listitem"
+          data-watch-id="${w.id}"
+          data-watch-label="${w.brand} — ${w.name}"
+          aria-label="Inspect ${w.name}"
+          onclick="openProductModal(${w.id}, 0)"
+        >
+          <img src="${firstImg}" alt="${w.name}" loading="lazy" onerror="handleImageFallback(this)" />
+        </button>
+      `;
+    })
+    .join("");
+
+  const items = Array.from(track.querySelectorAll(".hero-dock-item"));
+  if (!items.length) return;
+
+  const currentScales = items.map(() => 1);
+  const targetScales = items.map(() => 1);
+  const currentShifts = items.map(() => 0);
+
+  let baseItemWidth = 42;
+  let baseItemHeight = 52;
+  let pointerClientX = null;
+  let currentGlowX = null;
+  let isHovering = false;
+  let rafId = null;
+
+  function applyBaseSizing() {
+    if (!desktopMedia.matches) return;
+    const count = items.length;
+    const usableWidth = Math.max(700, track.clientWidth - 130);
+    baseItemWidth = Math.max(32, Math.min(44, Math.floor((usableWidth - GAP_PX * (count - 1)) / count)));
+    baseItemHeight = Math.round(baseItemWidth * 1.24);
+
+    track.style.gap = `${GAP_PX}px`;
+    items.forEach((item) => {
+      item.style.width = `${baseItemWidth}px`;
+      item.style.height = `${baseItemHeight}px`;
+    });
+  }
+
+  function computeTargetScales() {
+    if (!desktopMedia.matches || !isHovering || pointerClientX === null) {
+      for (let i = 0; i < targetScales.length; i++) {
+        targetScales[i] = 1;
+      }
+      if (caption) caption.textContent = "Hover any timepiece to magnify";
+      return;
+    }
+
+    let closestItem = null;
+    let closestDist = Infinity;
+
+    items.forEach((item, idx) => {
+      const rect = item.getBoundingClientRect();
+      const center = rect.left + rect.width / 2;
+      const dist = Math.abs(pointerClientX - center);
+
+      if (dist < closestDist) {
+        closestDist = dist;
+        closestItem = item;
+      }
+
+      let scale = 1;
+      if (dist < INFLUENCE_PX) {
+        const normalized = dist / INFLUENCE_PX;
+        const weight = 0.5 * (1 + Math.cos(Math.PI * normalized));
+        scale = 1 + (MAX_SCALE - 1) * weight;
+      }
+      targetScales[idx] = scale;
+    });
+
+    if (caption) {
+      if (closestItem && closestDist < INFLUENCE_PX * 0.75) {
+        caption.textContent = closestItem.dataset.watchLabel || "";
+      } else {
+        caption.textContent = "Hover any timepiece to magnify";
+      }
+    }
+  }
+
+  function computeTargetShifts(scales) {
+    const n = scales.length;
+    const shifts = new Array(n).fill(0);
+    const extraHalfWidths = scales.map((s) => Math.max(0, (baseItemWidth * (s - 1)) / 2));
+
+    for (let i = 0; i < n; i++) {
+      let pushFromLeft = 0;
+      let pushFromRight = 0;
+
+      for (let j = 0; j < i; j++) {
+        const falloff = Math.max(0, 1 - (i - j) / 4);
+        pushFromLeft += extraHalfWidths[j] * 1.15 * falloff;
+      }
+
+      for (let k = i + 1; k < n; k++) {
+        const falloff = Math.max(0, 1 - (k - i) / 4);
+        pushFromRight += extraHalfWidths[k] * 1.15 * falloff;
+      }
+
+      shifts[i] = pushFromLeft - pushFromRight;
+    }
+
+    return shifts;
+  }
+
+  function animateLoop() {
+    rafId = null;
+    computeTargetScales();
+
+    let needsMoreFrames = false;
+
+    if (glow && isHovering && pointerClientX !== null) {
+      const scrollerRect = scroller.getBoundingClientRect();
+      const targetGlowX = Math.max(80, Math.min(scrollerRect.width - 80, pointerClientX - scrollerRect.left));
+      if (currentGlowX === null) {
+        currentGlowX = targetGlowX;
+      } else {
+        const glowDiff = targetGlowX - currentGlowX;
+        if (Math.abs(glowDiff) > 0.2) {
+          currentGlowX += glowDiff * 0.24;
+          needsMoreFrames = true;
+        } else {
+          currentGlowX = targetGlowX;
+        }
+      }
+      glow.style.transform = `translate3d(${currentGlowX.toFixed(1)}px, 0, 0)`;
+    }
+
+    for (let i = 0; i < items.length; i++) {
+      const diff = targetScales[i] - currentScales[i];
+      if (Math.abs(diff) > 0.002) {
+        currentScales[i] += diff * SMOOTHING;
+        needsMoreFrames = true;
+      } else {
+        currentScales[i] = targetScales[i];
+      }
+    }
+
+    const targetShifts = computeTargetShifts(currentScales);
+
+    items.forEach((item, idx) => {
+      const shiftDiff = targetShifts[idx] - currentShifts[idx];
+      if (Math.abs(shiftDiff) > 0.05) {
+        currentShifts[idx] += shiftDiff * SMOOTHING;
+        needsMoreFrames = true;
+      } else {
+        currentShifts[idx] = targetShifts[idx];
+      }
+
+      const s = currentScales[idx];
+      const tx = currentShifts[idx];
+      const liftPx = -((s - 1) * 12);
+
+      item.style.transform = `translate3d(${tx.toFixed(2)}px, ${liftPx.toFixed(2)}px, 0) scale(${s.toFixed(3)})`;
+      item.style.zIndex = s > 1.35 ? "4" : s > 1.08 ? "2" : "1";
+      item.classList.toggle("is-focused", s > 1.28);
+    });
+
+    if (needsMoreFrames || isHovering) {
+      rafId = requestAnimationFrame(animateLoop);
+    }
+  }
+
+  function startLoop() {
+    if (rafId === null) {
+      rafId = requestAnimationFrame(animateLoop);
+    }
+  }
+
+  scroller.addEventListener("mouseenter", (e) => {
+    if (!desktopMedia.matches) return;
+    isHovering = true;
+    pointerClientX = e.clientX;
+    scroller.classList.add("is-active");
+    startLoop();
+  });
+
+  scroller.addEventListener("mousemove", (e) => {
+    if (!desktopMedia.matches) return;
+    isHovering = true;
+    pointerClientX = e.clientX;
+    scroller.classList.add("is-active");
+    startLoop();
+  });
+
+  scroller.addEventListener("mouseleave", () => {
+    isHovering = false;
+    pointerClientX = null;
+    scroller.classList.remove("is-active");
+    startLoop();
+  });
+
+  window.addEventListener("resize", () => {
+    applyBaseSizing();
+    if (!desktopMedia.matches) {
+      isHovering = false;
+      pointerClientX = null;
+      currentGlowX = null;
+      scroller.classList.remove("is-active");
+      items.forEach((item, idx) => {
+        currentScales[idx] = 1;
+        targetScales[idx] = 1;
+        currentShifts[idx] = 0;
+        item.style.transform = "translate3d(0, 0, 0) scale(1)";
+        item.style.zIndex = "";
+        item.classList.remove("is-focused");
+      });
+      return;
+    }
+    startLoop();
+  }, { passive: true });
+
+  applyBaseSizing();
+}
+
+initHeroWatchDock();
