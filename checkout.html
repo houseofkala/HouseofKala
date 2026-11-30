@@ -24,7 +24,11 @@
 
       <nav class="main-nav" aria-label="Primary Navigation">
         <ul class="nav-list">
-          <li class="nav-item"><a href="index.html#catalog" class="nav-link">Archive</a></li>
+          <li class="nav-item has-megamenu" id="watchmakersTrigger">
+            <a href="index.html?watchmakers=1#catalog" class="nav-link">
+              Watchmakers <span class="chevron">▾</span>
+            </a>
+          </li>
           <li class="nav-item"><a href="byo.html" class="nav-link">Build Your Own</a></li>
           <li class="nav-item"><a href="heritage.html" class="nav-link">Heritage</a></li>
           <li class="nav-item"><button type="button" class="nav-link" onclick="openInquiryModal({ sourceType: 'inquiry' })">Contact</button></li>
@@ -35,6 +39,10 @@
       </nav>
 
       <div class="nav-actions">
+        <div class="currency-switch" role="group" aria-label="Currency selector">
+          <button type="button" class="currency-btn is-active" data-currency="INR" onclick="setHouseOfKalaCurrency('INR')">₹ INR</button>
+          <button type="button" class="currency-btn" data-currency="USD" onclick="setHouseOfKalaCurrency('USD')">$ USD</button>
+        </div>
         <a href="cart.html" class="mobile-cart-pill" id="mobileCartPill" aria-label="View Cart">Cart</a>
         <button type="button" class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Toggle Menu" aria-expanded="false" aria-controls="megaMenu">
           <span></span>
@@ -46,10 +54,9 @@
     <!-- Mobile Navigation Dropdown -->
     <div class="mega-menu" id="megaMenu">
       <div class="mega-menu-inner">
-        <div class="mega-col primary-col">
-          <span class="mega-label">Navigate</span>
+        <div class="mega-col mobile-pages-col">
+          <span class="mega-label">Pages</span>
           <ul class="mega-page-list">
-            <li><a href="index.html#catalog" class="mega-page-link" onclick="closeMenu()">Archive</a></li>
             <li><a href="cart.html" class="mega-page-link" id="mobileMenuCartLink" onclick="closeMenu()">Cart</a></li>
             <li><a href="byo.html" class="mega-page-link" onclick="closeMenu()">Build Your Own</a></li>
             <li><a href="heritage.html" class="mega-page-link" onclick="closeMenu()">Heritage</a></li>
@@ -84,7 +91,7 @@
       <!-- Left: Shipping & Contact Form -->
       <section class="checkout-panel">
         <h2 class="checkout-panel-title">Delivery &amp; Client Details</h2>
-        <p class="checkout-panel-subtitle">We confirm dispatch and tracking directly with you after payment.</p>
+        <p class="checkout-panel-subtitle" id="checkoutPanelSubtitle">We confirm dispatch and tracking directly with you after payment.</p>
 
         <form id="checkoutForm" class="inquiry-form">
           <div class="checkout-form-grid">
@@ -147,7 +154,7 @@
         <div class="checkout-totals">
           <div class="checkout-total-row">
             <span>Subtotal</span>
-            <span id="checkoutSubtotal">₹0 • $0</span>
+            <span id="checkoutSubtotal">₹0</span>
           </div>
           <div class="checkout-total-row">
             <span>Insured Dispatch</span>
@@ -155,7 +162,7 @@
           </div>
           <div class="checkout-total-row final">
             <span>Total</span>
-            <span id="checkoutTotal">₹0 • $0</span>
+            <span id="checkoutTotal">₹0</span>
           </div>
         </div>
       </aside>
@@ -252,8 +259,38 @@
   <script src="script.js" defer></script>
   <script src="inquiry.js" defer></script>
   <script>
-    // Replace with your live/test Razorpay Key ID
     const RAZORPAY_KEY_ID = "rzp_test_YourKeyHere";
+
+    function getActiveCheckoutCurrency() {
+      return typeof getHouseOfKalaCurrency === "function" ? getHouseOfKalaCurrency() : "INR";
+    }
+
+    function formatCheckoutAmount(inr, usd) {
+      const currency = getActiveCheckoutCurrency();
+      if (typeof formatSingleCurrency === "function") {
+        return formatSingleCurrency(inr, usd, currency);
+      }
+      return currency === "USD"
+        ? `$${Number(usd || 0).toLocaleString("en-US")}`
+        : `₹${Number(inr || 0).toLocaleString("en-IN")}`;
+    }
+
+    function syncCheckoutCurrencyUI() {
+      const currency = getActiveCheckoutCurrency();
+      const submitBtn = document.getElementById("placeOrderBtn");
+      const subtitleEl = document.getElementById("checkoutPanelSubtitle");
+
+      if (submitBtn && !submitBtn.disabled) {
+        submitBtn.textContent =
+          currency === "USD" ? "Request Payment Details" : "Continue to Payment";
+      }
+      if (subtitleEl) {
+        subtitleEl.textContent =
+          currency === "USD"
+            ? "For USD orders, we log your details and contact you directly with payment instructions."
+            : "We confirm dispatch and tracking directly with you after payment.";
+      }
+    }
 
     function waitForRazorpay(timeoutMs = 3500) {
       if (typeof window.Razorpay === "function") return Promise.resolve(true);
@@ -285,6 +322,7 @@
 
     function renderCheckoutSummary() {
       if (typeof syncCartCounters === "function") syncCartCounters();
+      syncCheckoutCurrencyUI();
 
       const { cart, totalInr, totalUsd } = getCheckoutTotals();
       const emptyState = document.getElementById("checkoutEmptyState");
@@ -325,9 +363,7 @@
                   <div class="checkout-item-meta">${item.brand} • Strap: ${item.strapLabel || "Standard"}</div>
                 </div>
                 <div class="checkout-item-price">
-                  ${typeof formatDualCurrency === "function"
-                    ? formatDualCurrency(lineInr, lineUsd)
-                    : `₹${lineInr.toLocaleString("en-IN")} • $${lineUsd.toLocaleString("en-US")}`}
+                  ${formatCheckoutAmount(lineInr, lineUsd)}
                 </div>
               </div>
             `;
@@ -335,11 +371,7 @@
           .join("");
       }
 
-      const formatted =
-        typeof formatDualCurrency === "function"
-          ? formatDualCurrency(totalInr, totalUsd)
-          : `₹${totalInr.toLocaleString("en-IN")} • $${totalUsd.toLocaleString("en-US")}`;
-
+      const formatted = formatCheckoutAmount(totalInr, totalUsd);
       if (subtotalEl) subtotalEl.textContent = formatted;
       if (totalEl) totalEl.textContent = formatted;
     }
@@ -393,7 +425,7 @@
           if (soldOut || stock < neededQty) {
             return {
               ok: false,
-              message: `${item.name} is no longer available. Please return to your cart and remove it before paying.`
+              message: `${item.name} is no longer available. Please return to your cart and remove it before continuing.`
             };
           }
         }
@@ -401,6 +433,62 @@
         return { ok: true };
       } catch (_) {
         return { ok: true };
+      }
+    }
+
+    async function submitUsdPaymentRequestToSheet(customerData, totals) {
+      const statusEl = document.getElementById("checkoutStatusMsg");
+      const itemsSummary = totals.cart
+        .map((i) => `${i.name} (${i.strapLabel}) × ${i.quantity}`)
+        .join(" | ");
+      const fullAddress = `${customerData.address}, ${customerData.city}, ${customerData.postal}, ${customerData.country}`;
+
+      const payload = {
+        submittedAt: new Date().toISOString(),
+        sourceType: "usd_payment_request",
+        currency: "USD",
+        paymentId: "USD_CONTACT_REQUEST",
+        name: customerData.name,
+        email: customerData.email,
+        preferredContact: "Email / Phone",
+        phone: customerData.phone,
+        address: fullAddress,
+        notes: customerData.notes || "",
+        totalInr: totals.totalInr,
+        totalUsd: totals.totalUsd,
+        items: itemsSummary,
+        productName: itemsSummary,
+        message: `USD Order Request ($${totals.totalUsd}) | Address: ${fullAddress} | Items: ${itemsSummary}${customerData.notes ? ` | Notes: ${customerData.notes}` : ""}`
+      };
+
+      if (typeof sendInquiryToGoogleSheet === "function") {
+        await sendInquiryToGoogleSheet(payload);
+      } else if (statusEl) {
+        statusEl.textContent = "Unable to reach inquiry service right now. Please try again.";
+        statusEl.style.display = "block";
+        return;
+      }
+
+      try {
+        sessionStorage.removeItem("house_of_kala_inventory_csv_v1");
+      } catch (_) {}
+
+      if (typeof clearHouseOfKalaCart === "function") {
+        clearHouseOfKalaCart();
+      }
+
+      const contentGrid = document.getElementById("checkoutContentGrid");
+      const successPanel = document.getElementById("checkoutSuccessPanel");
+      const successEyebrow = successPanel && successPanel.querySelector(".checkout-eyebrow");
+      const successHeading = successPanel && successPanel.querySelector("h2");
+      const successDetails = document.getElementById("checkoutSuccessDetails");
+
+      if (contentGrid) contentGrid.style.display = "none";
+      if (successPanel) successPanel.style.display = "block";
+      if (successEyebrow) successEyebrow.textContent = "REQUEST RECEIVED";
+      if (successHeading) successHeading.textContent = "We Will Contact You for Payment";
+      if (successDetails) {
+        successDetails.textContent = `Thank you, ${customerData.name}. Your USD order request ($${Number(totals.totalUsd).toLocaleString("en-US")}) has been recorded, and we will contact you via ${customerData.email} or ${customerData.phone} with payment details.`;
       }
     }
 
@@ -440,6 +528,7 @@
           const orderPayload = {
             submittedAt: new Date().toISOString(),
             sourceType: "order",
+            currency: "INR",
             paymentId,
             name: customerData.name,
             email: customerData.email,
@@ -491,6 +580,7 @@
 
     document.addEventListener("DOMContentLoaded", () => {
       renderCheckoutSummary();
+      window.addEventListener("hok:currencychange", renderCheckoutSummary);
 
       const form = document.getElementById("checkoutForm");
       if (form) {
@@ -498,6 +588,7 @@
           e.preventDefault();
           const statusEl = document.getElementById("checkoutStatusMsg");
           const submitBtn = document.getElementById("placeOrderBtn");
+          const currency = getActiveCheckoutCurrency();
           if (statusEl) statusEl.style.display = "none";
 
           const totals = getCheckoutTotals();
@@ -509,7 +600,15 @@
             return;
           }
 
-          if ((Number(totals.totalInr) || 0) <= 0) {
+          if (currency === "USD") {
+            if ((Number(totals.totalUsd) || 0) <= 0) {
+              if (statusEl) {
+                statusEl.textContent = "USD cart total must be greater than $0 to request payment details.";
+                statusEl.style.display = "block";
+              }
+              return;
+            }
+          } else if ((Number(totals.totalInr) || 0) <= 0) {
             if (statusEl) {
               statusEl.textContent = "Cart total must be greater than ₹0 to complete online checkout.";
               statusEl.style.display = "block";
@@ -519,17 +618,17 @@
 
           if (submitBtn) {
             submitBtn.disabled = true;
-            submitBtn.textContent = "Checking Availability...";
+            submitBtn.textContent =
+              currency === "USD" ? "Sending Request..." : "Checking Availability...";
           }
 
           const stockCheck = await verifyCartStockBeforePayment(totals.cart);
 
-          if (submitBtn) {
-            submitBtn.disabled = false;
-            submitBtn.textContent = "Continue to Payment";
-          }
-
           if (!stockCheck.ok) {
+            if (submitBtn) {
+              submitBtn.disabled = false;
+              syncCheckoutCurrencyUI();
+            }
             if (statusEl) {
               statusEl.textContent = stockCheck.message;
               statusEl.style.display = "block";
@@ -547,6 +646,20 @@
             postal: document.getElementById("checkoutPostal").value.trim(),
             notes: document.getElementById("checkoutNotes").value.trim()
           };
+
+          if (currency === "USD") {
+            await submitUsdPaymentRequestToSheet(customerData, totals);
+            if (submitBtn) {
+              submitBtn.disabled = false;
+              syncCheckoutCurrencyUI();
+            }
+            return;
+          }
+
+          if (submitBtn) {
+            submitBtn.disabled = false;
+            syncCheckoutCurrencyUI();
+          }
 
           await launchBackgroundRazorpay(customerData, totals);
         });

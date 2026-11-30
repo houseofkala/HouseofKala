@@ -72,9 +72,11 @@ function showInquiryError(message) {
 
 function buildWatchSpecSummary(watch) {
   const priceSummary =
-    typeof formatManualDualPrice === "function"
-      ? formatManualDualPrice(watch)
-      : `₹${watch.priceInr} • $${watch.priceUsd}`;
+    typeof formatWatchPrice === "function"
+      ? formatWatchPrice(watch)
+      : typeof formatSingleCurrency === "function"
+      ? formatSingleCurrency(watch.priceInr, watch.priceUsd)
+      : `₹${watch.priceInr}`;
 
   return [
     `Brand: ${watch.brand}`,

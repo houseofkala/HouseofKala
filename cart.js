@@ -1,5 +1,5 @@
 // =========================================
-// HOUSE OF KĀLA — SHARED CART & STRAP LOGIC
+// HOUSE OF KĀLA — SHARED CART, STRAP & CURRENCY LOGIC
 // Persists cart items in localStorage across
 // index.html, cart.html, and checkout.html
 // Automatically clears carts older than 2 hours
@@ -7,6 +7,7 @@
 
 const HOK_CART_KEY = "house_of_kala_cart_v1";
 const HOK_CART_TTL_MS = 2 * 60 * 60 * 1000; // 2 hours
+const HOK_CURRENCY_KEY = "house_of_kala_currency_v1";
 
 // Strap options (update extraInr / extraUsd here when charging extra for straps)
 const DROPDOWN_STRAP_OPTIONS = [
@@ -15,6 +16,45 @@ const DROPDOWN_STRAP_OPTIONS = [
   { id: "black-smooth-leather", label: "Smooth Black Leather Strap", extraInr: 0, extraUsd: 0 },
   { id: "brown-croc-leather", label: "Brown Croc-Embossed Leather Strap", extraInr: 0, extraUsd: 0 }
 ];
+
+// --- Currency Helpers (Default: INR) ---
+function getHouseOfKalaCurrency() {
+  try {
+    const saved = localStorage.getItem(HOK_CURRENCY_KEY);
+    return saved === "USD" ? "USD" : "INR";
+  } catch (_) {
+    return "INR";
+  }
+}
+
+function syncCurrencyButtons() {
+  const active = getHouseOfKalaCurrency();
+  document.querySelectorAll(".currency-btn[data-currency]").forEach((btn) => {
+    const isMatch = btn.dataset.currency === active;
+    btn.classList.toggle("is-active", isMatch);
+    btn.setAttribute("aria-pressed", String(isMatch));
+  });
+}
+
+function setHouseOfKalaCurrency(nextCurrency) {
+  const normalized = nextCurrency === "USD" ? "USD" : "INR";
+  try {
+    localStorage.setItem(HOK_CURRENCY_KEY, normalized);
+  } catch (_) {}
+  syncCurrencyButtons();
+  window.dispatchEvent(new CustomEvent("hok:currencychange", { detail: { currency: normalized } }));
+}
+
+function formatSingleCurrency(inr, usd, currency = getHouseOfKalaCurrency()) {
+  if (currency === "USD") {
+    return `$${Number(usd || 0).toLocaleString("en-US")}`;
+  }
+  return `₹${Number(inr || 0).toLocaleString("en-IN")}`;
+}
+
+function formatDualCurrency(inr, usd) {
+  return formatSingleCurrency(inr, usd, getHouseOfKalaCurrency());
+}
 
 // --- Helpers ---
 function findWatch(watchId) {
@@ -25,10 +65,6 @@ function findWatch(watchId) {
 function getStock(watch) {
   if (!watch) return 0;
   return typeof watch.stock === "number" ? Math.max(0, watch.stock) : 1;
-}
-
-function formatDualCurrency(inr, usd) {
-  return `₹${Number(inr || 0).toLocaleString("en-IN")} • $${Number(usd || 0).toLocaleString("en-US")}`;
 }
 
 // Sold out ONLY comes from inventory/CSV data, never from items in a cart
@@ -120,7 +156,6 @@ function getHouseOfKalaCart() {
     if (!raw) return [];
     const parsed = JSON.parse(raw);
 
-    // Migrate legacy array format seamlessly
     if (Array.isArray(parsed)) {
       saveHouseOfKalaCart(parsed);
       return parsed;
@@ -252,10 +287,12 @@ function renderCartPage() {
   const subtotalDisplay = document.getElementById("cartSubtotalDisplay");
 
   syncCartCounters();
+  syncCurrencyButtons();
   if (!container) return;
 
   const cart = getHouseOfKalaCart();
   const totalCount = getCartTotalCount(cart);
+  const currency = getHouseOfKalaCurrency();
 
   if (summaryText) {
     summaryText.textContent = `${totalCount} ${totalCount === 1 ? "item" : "items"} in cart`;
@@ -285,10 +322,11 @@ function renderCartPage() {
       totalInr += lineInr;
       totalUsd += lineUsd;
 
-      const hasExtra = (Number(item.extraInr) || 0) > 0 || (Number(item.extraUsd) || 0) > 0;
-      const strapNote = hasExtra
-        ? `${item.strapLabel} (+${formatDualCurrency(item.extraInr, item.extraUsd)})`
-        : item.strapLabel;
+      const extraAmount = currency === "USD" ? Number(item.extraUsd) || 0 : Number(item.extraInr) || 0;
+      const strapNote =
+        extraAmount > 0
+          ? `${item.strapLabel} (+${formatSingleCurrency(item.extraInr, item.extraUsd, currency)})`
+          : item.strapLabel;
 
       const maxStock = getMaxWatchStock(item.watchId);
       const canIncrease = maxStock > 1 && qty < maxStock;
@@ -301,7 +339,7 @@ function renderCartPage() {
           </div>
           <h3 class="card-title">${item.name}</h3>
           <p class="card-meta">Strap: ${strapNote} • CSV Stock: ${maxStock}</p>
-          <p class="card-price">${formatDualCurrency(lineInr, lineUsd)}</p>
+          <p class="card-price">${formatSingleCurrency(lineInr, lineUsd, currency)}</p>
           <div class="cart-item-actions">
             <div class="cart-qty-controls">
               <button type="button" class="btn-primary cart-qty-btn" data-action="dec" data-line-key="${encodeURIComponent(item.lineKey)}">−</button>
@@ -330,17 +368,24 @@ function renderCartPage() {
   }
 
   if (subtotalDisplay) {
-    subtotalDisplay.textContent = formatDualCurrency(totalInr, totalUsd);
+    subtotalDisplay.textContent = formatSingleCurrency(totalInr, totalUsd, currency);
   }
 }
 
+window.addEventListener("hok:currencychange", () => {
+  syncCurrencyButtons();
+  renderCartPage();
+});
+
 document.addEventListener("DOMContentLoaded", () => {
+  syncCurrencyButtons();
   syncCartCounters();
   renderCartPage();
 });
 
 document.addEventListener("visibilitychange", () => {
   if (document.visibilityState === "visible") {
+    syncCurrencyButtons();
     syncCartCounters();
     renderCartPage();
   }

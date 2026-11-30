@@ -539,8 +539,18 @@ function isInquiryOnly(watch) {
   return Boolean(watch) && (Number(watch.priceInr) || 0) <= 0 && (Number(watch.priceUsd) || 0) <= 0;
 }
 
+function getActiveCurrency() {
+  return typeof getHouseOfKalaCurrency === "function" ? getHouseOfKalaCurrency() : "INR";
+}
+
 function formatPriceText(inr, usd) {
-  return `₹${Number(inr || 0).toLocaleString("en-IN")} • $${Number(usd || 0).toLocaleString("en-US")}`;
+  const currency = getActiveCurrency();
+  if (typeof formatSingleCurrency === "function") {
+    return formatSingleCurrency(inr, usd, currency);
+  }
+  return currency === "USD"
+    ? `$${Number(usd || 0).toLocaleString("en-US")}`
+    : `₹${Number(inr || 0).toLocaleString("en-IN")}`;
 }
 
 function formatWatchPrice(watch) {
@@ -790,6 +800,7 @@ function applyFilters() {
   const movement = movementEl ? movementEl.value : "all";
   const condition = conditionEl ? conditionEl.value : "all";
   const sortOrder = sortEl ? sortEl.value : "featured";
+  const currency = getActiveCurrency();
 
   const list = watches.filter(
     (w) =>
@@ -801,10 +812,12 @@ function applyFilters() {
   if (sortOrder === "low-to-high" || sortOrder === "high-to-low") {
     const dir = sortOrder === "low-to-high" ? 1 : -1;
     list.sort((a, b) => {
-      if (a.priceInr === 0 && b.priceInr === 0) return 0;
-      if (a.priceInr === 0) return 1;
-      if (b.priceInr === 0) return -1;
-      return (a.priceInr - b.priceInr) * dir;
+      const priceA = currency === "USD" ? Number(a.priceUsd) || 0 : Number(a.priceInr) || 0;
+      const priceB = currency === "USD" ? Number(b.priceUsd) || 0 : Number(b.priceInr) || 0;
+      if (priceA === 0 && priceB === 0) return 0;
+      if (priceA === 0) return 1;
+      if (priceB === 0) return -1;
+      return (priceA - priceB) * dir;
     });
   }
 
@@ -934,13 +947,15 @@ function renderModalStrapSelector(watch) {
 function updateModalPricingForStrap() {
   if (!activeWatch || isSoldOut(activeWatch) || isInquiryOnly(activeWatch) || !el.modalPrice) return;
   const pricing = getStrapPricing(activeWatch, selectedModalStrapId);
+  const currency = getActiveCurrency();
+  const zeroLabel = currency === "USD" ? "$0" : "₹0";
   el.modalPrice.textContent = formatPriceText(pricing.unitInr, pricing.unitUsd);
 
   if (el.modalStrapNote) {
     el.modalStrapNote.textContent =
       pricing.extraInr > 0 || pricing.extraUsd > 0
         ? `Includes +${formatPriceText(pricing.extraInr, pricing.extraUsd)} strap upgrade`
-        : "Default strap as pictured — swap options at ₹0 / $0 extra";
+        : `Default strap as pictured — swap options at ${zeroLabel} extra`;
   }
 }
 
@@ -1268,6 +1283,33 @@ if (el.modalBackdrop) {
 document.addEventListener("keydown", (e) => {
   if (e.key === "Escape" && el.modalBackdrop && el.modalBackdrop.classList.contains("open")) {
     closeProductModal();
+  }
+});
+
+window.addEventListener("hok:currencychange", () => {
+  applyFilters();
+  if (activeWatch && el.modalBackdrop && el.modalBackdrop.classList.contains("open")) {
+    const soldOut = isSoldOut(activeWatch);
+    const inquiryOnly = isInquiryOnly(activeWatch);
+    if (el.modalPrice) {
+      el.modalPrice.innerHTML =
+        soldOut && !inquiryOnly
+          ? `<span class="modal-price-strike">${formatWatchPrice(activeWatch)}</span> <span class="modal-sold-out-tag">Sold Out</span>`
+          : formatWatchPrice(activeWatch);
+    }
+    if (el.modalStrapSection && el.modalStrapSection.style.display !== "none" && el.modalStrapSelect) {
+      const options = getStrapOptions(activeWatch);
+      Array.from(el.modalStrapSelect.options).forEach((optEl) => {
+        const match = options.find((o) => o.id === optEl.value);
+        if (!match) return;
+        const extra =
+          match.extraInr > 0 || match.extraUsd > 0
+            ? ` (+${formatPriceText(match.extraInr, match.extraUsd)})`
+            : "";
+        optEl.textContent = `${match.label}${extra}`;
+      });
+      updateModalPricingForStrap();
+    }
   }
 });
 

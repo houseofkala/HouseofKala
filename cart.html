@@ -22,7 +22,11 @@
 
       <nav class="main-nav" aria-label="Primary Navigation">
         <ul class="nav-list">
-          <li class="nav-item"><a href="index.html#catalog" class="nav-link">Home</a></li>
+          <li class="nav-item has-megamenu" id="watchmakersTrigger">
+            <a href="index.html?watchmakers=1#catalog" class="nav-link">
+              Watchmakers <span class="chevron">▾</span>
+            </a>
+          </li>
           <li class="nav-item"><a href="byo.html" class="nav-link">Build Your Own</a></li>
           <li class="nav-item"><a href="heritage.html" class="nav-link">Heritage</a></li>
           <li class="nav-item"><button type="button" class="nav-link" onclick="openInquiryModal({ sourceType: 'inquiry' })">Contact</button></li>
@@ -33,6 +37,10 @@
       </nav>
 
       <div class="nav-actions">
+        <div class="currency-switch" role="group" aria-label="Currency selector">
+          <button type="button" class="currency-btn is-active" data-currency="INR" onclick="setHouseOfKalaCurrency('INR')">₹ INR</button>
+          <button type="button" class="currency-btn" data-currency="USD" onclick="setHouseOfKalaCurrency('USD')">$ USD</button>
+        </div>
         <a href="cart.html" class="mobile-cart-pill" id="mobileCartPill" aria-label="View Cart">Cart</a>
         <button type="button" class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Toggle Menu" aria-expanded="false" aria-controls="megaMenu">
           <span></span>
@@ -44,10 +52,10 @@
     <!-- Mobile Navigation Dropdown -->
     <div class="mega-menu" id="megaMenu">
       <div class="mega-menu-inner">
-        <div class="mega-col primary-col">
-          <span class="mega-label">Navigate</span>
+        <div class="mega-col mobile-pages-col">
+          <span class="mega-label">Pages</span>
           <ul class="mega-page-list">
-            <li><a href="index.html#catalog" class="mega-page-link" onclick="closeMenu()">Archive</a></li>
+            <li><a href="cart.html" class="mega-page-link" id="mobileMenuCartLink" onclick="closeMenu()">Cart</a></li>
             <li><a href="byo.html" class="mega-page-link" onclick="closeMenu()">Build Your Own</a></li>
             <li><a href="heritage.html" class="mega-page-link" onclick="closeMenu()">Heritage</a></li>
             <li><button type="button" class="mega-page-link" onclick="closeMenu(); openInquiryModal({ sourceType: 'inquiry' });">Contact</button></li>
@@ -78,7 +86,7 @@
       <div class="cart-summary-bar">
         <div>
           <p class="card-meta cart-subtotal-label">Estimated Subtotal (Including Strap Add-Ons)</p>
-          <p class="card-price cart-subtotal" id="cartSubtotalDisplay">₹0 • $0</p>
+          <p class="card-price cart-subtotal" id="cartSubtotalDisplay">₹0</p>
         </div>
         <div class="cart-summary-actions">
           <button type="button" class="nav-link cart-clear-btn" onclick="clearHouseOfKalaCart()">

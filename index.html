@@ -17,7 +17,7 @@
   <!-- Navigation Header -->
   <header class="site-header" id="siteHeader">
     <div class="nav-container">
-      <a href="#" class="brand-logo" onclick="resetAllFilters()">
+      <a href="index.html" class="brand-logo" onclick="resetAllFilters()">
         <span class="devanagari">काल</span>
         <span class="brand-title">HOUSE OF KĀLA</span>
       </a>
@@ -47,6 +47,10 @@
             </svg>
           </button>
         </span>
+        <div class="currency-switch" role="group" aria-label="Currency selector">
+          <button type="button" class="currency-btn is-active" data-currency="INR" onclick="setHouseOfKalaCurrency('INR')">₹ INR</button>
+          <button type="button" class="currency-btn" data-currency="USD" onclick="setHouseOfKalaCurrency('USD')">$ USD</button>
+        </div>
         <a href="cart.html" class="mobile-cart-pill" id="mobileCartPill" aria-label="View Cart">Cart</a>
         <button type="button" class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Toggle Menu" aria-expanded="false" aria-controls="megaMenu">
           <span></span>
@@ -73,7 +77,7 @@
           </ul>
         </div>
 
-        <!-- Mobile-only navigation links for BYO, Heritage, Cart & Contact -->
+        <!-- Mobile-only navigation links for Cart, BYO, Heritage & Contact -->
         <div class="mega-col mobile-pages-col">
           <span class="mega-label">Pages</span>
           <ul class="mega-page-list">
@@ -98,7 +102,7 @@
 
       <!-- Editorial Manifesto Right Above the Dock -->
       <div class="hero-editorial" aria-labelledby="heroEditorialHeading">
-        <div class="hero-editorial-block">
+        <div class="hero-editorial-col">
           <span class="hero-editorial-eyebrow">WHY VINTAGE, WHY NOW</span>
           <h2 class="hero-editorial-title" id="heroEditorialHeading">A Timepiece with Lived Character</h2>
           <p class="hero-editorial-copy">
@@ -106,13 +110,11 @@
           </p>
         </div>
 
-        <div class="hero-editorial-divider" aria-hidden="true"></div>
-
-        <div class="hero-editorial-block">
+        <div class="hero-editorial-col">
           <span class="hero-editorial-eyebrow">CURATED FOR EVERY TEMPERAMENT</span>
           <h2 class="hero-editorial-title">A Watch for Every Way You Move</h2>
           <p class="hero-editorial-copy">
-            Whether you gravitate toward the quiet Indian classicism of a hand-wound <strong>HMT Janata</strong>, the bold 1970s geometry of an <strong>Orient TV dial</strong>, the Swiss mechanical warmth of a <strong>Favre-Leuba Duomatic</strong>, or the cult futurism of a <strong>Hoga Jump Hour</strong>, every piece in the House of Kāla archive is curated to match a distinct way of moving through the world.
+            Whether you gravitate toward the quiet Indian classicism of a hand-wound HMT Janata, the bold 1970s geometry of an Orient TV dial, the Swiss mechanical warmth of a Favre-Leuba Duomatic, or the cult futurism of a Hoga Jump Hour, every piece in the House of Kāla archive is curated to match a distinct way of moving through the world.
           </p>
         </div>
       </div>
@@ -417,6 +419,17 @@
           }
         });
       });
+
+      const params = new URLSearchParams(window.location.search);
+      if (params.get("watchmakers") === "1" && header) {
+        setTimeout(() => {
+          header.classList.add("menu-open");
+          const backdrop = document.getElementById("menuBackdrop");
+          if (backdrop) backdrop.classList.add("active");
+          const triggerBtn = document.querySelector("#watchmakersTrigger > button");
+          if (triggerBtn) triggerBtn.setAttribute("aria-expanded", "true");
+        }, 80);
+      }
     });
   </script>
 </body>
