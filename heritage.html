@@ -4,9 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Heritage — House of Kāla</title>
-  <!-- Favicon & Mobile Home Screen Icons -->
   <link rel="icon" type="image/jpeg" href="images/favicon.jpg" />
-  <!-- Universal Editorial Serif Font: Cormorant Garamond -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;600;700&display=swap" rel="stylesheet">
@@ -14,62 +12,8 @@
 </head>
 <body>
 
-  <!-- Navigation Header -->
-  <header class="site-header" id="siteHeader">
-    <div class="nav-container">
-      <a href="index.html" class="brand-logo">
-        <span class="devanagari">काल</span>
-        <span class="brand-title">HOUSE OF KĀLA</span>
-      </a>
+  <div id="siteHeaderMount"></div>
 
-      <nav class="main-nav" aria-label="Primary Navigation">
-        <ul class="nav-list">
-          <li class="nav-item has-megamenu" id="watchmakersTrigger">
-            <a href="index.html?watchmakers=1#catalog" class="nav-link">
-              Watchmakers <span class="chevron">▾</span>
-            </a>
-          </li>
-          <li class="nav-item"><a href="byo.html" class="nav-link">Build Your Own</a></li>
-          <li class="nav-item"><a href="heritage.html" class="nav-link active" aria-current="page">Heritage</a></li>
-          <li class="nav-item"><button type="button" class="nav-link" onclick="openInquiryModal({ sourceType: 'inquiry' })">Contact</button></li>
-          <li class="nav-item">
-            <a href="cart.html" class="nav-link cart-nav-link" id="navCartLink">Cart</a>
-          </li>
-        </ul>
-      </nav>
-
-      <div class="nav-actions">
-        <div class="currency-switch" role="group" aria-label="Currency selector">
-          <button type="button" class="currency-btn is-active" data-currency="INR" onclick="setHouseOfKalaCurrency('INR')">₹ INR</button>
-          <button type="button" class="currency-btn" data-currency="USD" onclick="setHouseOfKalaCurrency('USD')">$ USD</button>
-        </div>
-        <a href="cart.html" class="mobile-cart-pill" id="mobileCartPill" aria-label="View Cart">Cart</a>
-        <button type="button" class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Toggle Menu" aria-expanded="false" aria-controls="megaMenu">
-          <span></span>
-          <span></span>
-        </button>
-      </div>
-    </div>
-
-    <!-- Mobile Navigation Dropdown -->
-    <div class="mega-menu" id="megaMenu">
-      <div class="mega-menu-inner">
-        <div class="mega-col mobile-pages-col">
-          <span class="mega-label">Pages</span>
-          <ul class="mega-page-list">
-            <li><a href="cart.html" class="mega-page-link" id="mobileMenuCartLink" onclick="closeMenu()">Cart</a></li>
-            <li><a href="byo.html" class="mega-page-link" onclick="closeMenu()">Build Your Own</a></li>
-            <li><a href="heritage.html" class="mega-page-link" aria-current="page" onclick="closeMenu()">Heritage</a></li>
-            <li><button type="button" class="mega-page-link" onclick="closeMenu(); openInquiryModal({ sourceType: 'inquiry' });">Contact</button></li>
-          </ul>
-        </div>
-      </div>
-    </div>
-  </header>
-
-  <div class="menu-backdrop" id="menuBackdrop"></div>
-
-  <!-- Heritage Art Wall -->
   <main class="heritage-wall">
     <div class="heritage-content">
       <div class="byo-hindi-mark heritage-hindi-mark" aria-label="Kala in Devanagari">काल</div>
@@ -82,71 +26,11 @@
     </div>
   </main>
 
-  <!-- SHARED INQUIRY MODAL -->
-  <div class="inquiry-modal-backdrop" id="inquiryModalBackdrop" aria-hidden="true">
-    <div class="inquiry-modal-card" role="dialog" aria-modal="true" aria-labelledby="inquiryModalTitle">
-      <div class="modal-top-bar">
-        <button type="button" class="modal-close-btn" id="closeInquiryModalBtn" aria-label="Close contact form">
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M18 6L6 18M6 6l12 12" />
-          </svg>
-        </button>
-      </div>
+  <div id="inquiryModalMount"></div>
 
-      <span class="inquiry-eyebrow" id="inquiryEyebrow">HOUSE OF KĀLA</span>
-      <h2 class="inquiry-title" id="inquiryModalTitle">Get in Touch</h2>
-      <p class="inquiry-subtitle" id="inquirySubtitle">Share your details and preferred way to connect.</p>
-
-      <form class="inquiry-form" id="inquiryForm">
-        <input type="hidden" id="inquirySourceType" name="sourceType" value="inquiry" />
-        <input type="hidden" id="inquiryProductId" name="productId" value="" />
-        <input type="hidden" id="inquiryProductBrand" name="productBrand" value="" />
-        <input type="hidden" id="inquiryProductName" name="productName" value="" />
-        <input type="hidden" id="inquiryProductSpecs" name="productSpecs" value="" />
-
-        <div class="inquiry-field">
-          <label for="clientName">Name</label>
-          <input type="text" id="clientName" name="name" required placeholder="Your full name" />
-        </div>
-
-        <div class="inquiry-field">
-          <label for="clientEmail">Email</label>
-          <input type="email" id="clientEmail" name="email" placeholder="you@example.com" />
-        </div>
-
-        <div class="inquiry-field">
-          <label for="preferredContact">Preferred Method of Contact</label>
-          <select id="preferredContact" name="preferredContact" required>
-            <option value="Email">Email</option>
-            <option value="Phone Call">Phone Call</option>
-            <option value="WhatsApp">WhatsApp</option>
-          </select>
-        </div>
-
-        <div class="inquiry-field">
-          <label for="contactHandle">Phone / WhatsApp Number</label>
-          <input type="tel" id="contactHandle" name="phone" placeholder="+91 98765 43210" />
-        </div>
-
-        <div class="inquiry-field">
-          <label for="clientMessage">Note or Question (Optional)</label>
-          <textarea id="clientMessage" name="message" placeholder="Anything else you'd like to share..."></textarea>
-        </div>
-
-        <p class="inquiry-error" id="inquiryContactError" role="alert" style="display: none;"></p>
-
-        <button type="submit" class="btn-primary inquiry-submit-btn">Send Inquiry</button>
-      </form>
-
-      <div class="inquiry-confirmation" id="inquiryConfirmation" style="display: none;">
-        <h3>Inquiry Noted</h3>
-        <p id="inquiryConfirmationText">Thank you—we have captured your request and will reach out via your preferred channel.</p>
-        <button type="button" class="btn-primary" id="inquiryDoneBtn">Done</button>
-      </div>
-    </div>
-  </div>
-
+  <script src="layout.js" defer></script>
   <script src="cart.js" defer></script>
+  <script src="script.js" defer></script>
   <script src="inquiry.js" defer></script>
 </body>
 </html>

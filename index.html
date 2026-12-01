@@ -4,9 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>House of Kāla</title>
-  <!-- Favicon & Mobile Home Screen Icons -->
   <link rel="icon" type="image/jpeg" href="images/favicon.jpg" />
-  <!-- Universal Editorial Serif Font: Cormorant Garamond -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;600;700&display=swap" rel="stylesheet">
@@ -14,112 +12,17 @@
 </head>
 <body>
 
-  <!-- Navigation Header -->
-  <header class="site-header" id="siteHeader">
-    <div class="nav-container">
-      <a href="index.html" class="brand-logo" onclick="resetAllFilters()">
-        <span class="devanagari">काल</span>
-        <span class="brand-title">HOUSE OF KĀLA</span>
-      </a>
-
-      <nav class="main-nav" aria-label="Primary Navigation">
-        <ul class="nav-list">
-          <li class="nav-item has-megamenu" id="watchmakersTrigger">
-            <button type="button" class="nav-link" aria-expanded="false" aria-controls="megaMenu">
-              Watchmakers <span class="chevron">▾</span>
-            </button>
-          </li>
-          <li class="nav-item"><a href="byo.html" class="nav-link">Build Your Own</a></li>
-          <li class="nav-item"><a href="heritage.html" class="nav-link">Heritage</a></li>
-          <li class="nav-item"><button type="button" class="nav-link" onclick="openInquiryModal({ sourceType: 'inquiry' })">Contact</button></li>
-          <li class="nav-item">
-            <a href="cart.html" class="nav-link cart-nav-link" id="navCartLink">Cart</a>
-          </li>
-        </ul>
-      </nav>
-
-      <div class="nav-actions">
-        <span class="active-brand-badge" id="activeBrandBadge" style="display: none;">
-          <span id="badgeText">All</span>
-          <button type="button" onclick="filterByBrand('all')" aria-label="Clear brand filter">
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M18 6L6 18M6 6l12 12" />
-            </svg>
-          </button>
-        </span>
-        <div class="currency-switch" role="group" aria-label="Currency selector">
-          <button type="button" class="currency-btn is-active" data-currency="INR" onclick="setHouseOfKalaCurrency('INR')">₹ INR</button>
-          <button type="button" class="currency-btn" data-currency="USD" onclick="setHouseOfKalaCurrency('USD')">$ USD</button>
-        </div>
-        <a href="cart.html" class="mobile-cart-pill" id="mobileCartPill" aria-label="View Cart">Cart</a>
-        <button type="button" class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Toggle Menu" aria-expanded="false" aria-controls="megaMenu">
-          <span></span>
-          <span></span>
-        </button>
-      </div>
-    </div>
-
-    <!-- WATCHMAKERS & MOBILE MENU DROPDOWN -->
-    <div class="mega-menu" id="megaMenu">
-      <div class="mega-menu-inner">
-        <div class="mega-col primary-col">
-          <span class="mega-label">Explore Watchmakers</span>
-          <ul class="mega-primary-list">
-            <li><button type="button" onclick="selectBrandFromMenu('all')">All Watchmakers</button></li>
-            <li><button type="button" onclick="selectBrandFromMenu('Citizen')">Citizen</button></li>
-            <li><button type="button" onclick="selectBrandFromMenu('Enicar')">Enicar</button></li>
-            <li><button type="button" onclick="selectBrandFromMenu('Favre-Leuba')">Favre-Leuba</button></li>
-            <li><button type="button" onclick="selectBrandFromMenu('Henri Sandoz & Fils')">Henri Sandoz &amp; Fils</button></li>
-            <li><button type="button" onclick="selectBrandFromMenu('HMT')">HMT (Hindustan Machine Tools)</button></li>
-            <li><button type="button" onclick="selectBrandFromMenu('Hoga')">Hoga</button></li>
-            <li><button type="button" onclick="selectBrandFromMenu('Orient')">Orient</button></li>
-            <li><button type="button" onclick="selectBrandFromMenu('Seiko')">Seiko</button></li>
-          </ul>
-        </div>
-
-        <!-- Mobile-only navigation links for Cart, BYO, Heritage & Contact -->
-        <div class="mega-col mobile-pages-col">
-          <span class="mega-label">Pages</span>
-          <ul class="mega-page-list">
-            <li><a href="cart.html" class="mega-page-link" id="mobileMenuCartLink" onclick="closeMenu()">Cart</a></li>
-            <li><a href="byo.html" class="mega-page-link" onclick="closeMenu()">Build Your Own</a></li>
-            <li><a href="heritage.html" class="mega-page-link" onclick="closeMenu()">Heritage</a></li>
-            <li><button type="button" class="mega-page-link" onclick="closeMenu(); openInquiryModal({ sourceType: 'inquiry' });">Contact</button></li>
-          </ul>
-        </div>
-      </div>
-    </div>
-  </header>
-
-  <div class="menu-backdrop" id="menuBackdrop"></div>
+  <div id="siteHeaderMount"></div>
 
   <!-- Editorial Hero Section -->
   <section class="hero">
     <div class="hero-content">
-      <p class="hero-eyebrow">EST. NEW DELHI &bull; VINTAGE WATCH COLLECTION</p>
-      <h1 class="hero-title">An Era to be You.</h1>
-      <p class="hero-subtitle">Procured vintage mechanical timepieces, hand-refurbished with Indian craftsmanship and Original Character.</p>
-
-      <!-- Editorial Manifesto Right Above the Dock -->
-      <div class="hero-editorial" aria-labelledby="heroEditorialHeading">
-        <div class="hero-editorial-col">
-          <span class="hero-editorial-eyebrow">WHY VINTAGE, WHY NOW</span>
-          <h2 class="hero-editorial-title" id="heroEditorialHeading">A Timepiece with Lived Character</h2>
-          <p class="hero-editorial-copy">
-            A new watch tells you the time; a vintage watch tells you where time has been. You wind it by hand, feel the sweep of an older caliber, and wear the subtle patina that only decades can earn. Choosing mechanical heritage says something clear about the person wearing it: you care about how things are made, you aren&rsquo;t dressing to look like everyone else in the room, and you prefer objects with soul over disposable trends.
-          </p>
-        </div>
-
-        <div class="hero-editorial-col">
-          <span class="hero-editorial-eyebrow">CURATED FOR EVERY TEMPERAMENT</span>
-          <h2 class="hero-editorial-title">A Watch for Every Way You Move</h2>
-          <p class="hero-editorial-copy">
-            Whether you gravitate toward the quiet Indian classicism of a hand-wound HMT Janata, the bold 1970s geometry of an Orient TV dial, the Swiss mechanical warmth of a Favre-Leuba Duomatic, or the cult futurism of a Hoga Jump Hour, every piece in the House of Kāla archive is curated to match a distinct way of moving through the world.
-          </p>
-        </div>
+      <div class="hero-intro">
+        <p class="hero-eyebrow">EST. NEW DELHI &bull; VINTAGE WATCH COLLECTION</p>
+        <h1 class="hero-title">An Era to be You.</h1>
+        <p class="hero-subtitle">Procured vintage mechanical timepieces, hand-refurbished with Indian craftsmanship and Original Character.</p>
       </div>
 
-      <!-- Hero Watch Magnification Dock -->
       <div class="hero-dock-wrap" aria-label="Featured Timepieces Showcase">
         <div class="hero-dock-caption" id="heroDockCaption">Hover any timepiece to magnify</div>
         <div class="hero-dock-scroller" id="heroDockScroller">
@@ -129,15 +32,36 @@
       </div>
     </div>
 
-    <a href="#catalog" class="hero-scroll-cue" aria-label="Scroll for Kāla: Vintage Watch Collection">
-      <span class="hero-scroll-text">Scroll for Kāla: Vintage Watch Collection</span>
+    <a href="#story" class="hero-scroll-cue" aria-label="Scroll for Kāla: Vintage Watch Collection">
+      <span class="hero-scroll-text">Tap or Scroll for Kāla: Vintage Watch Collection</span>
       <svg class="hero-wide-arrow" viewBox="0 0 180 18" aria-hidden="true">
         <path d="M4 3 L90 15 L176 3" />
       </svg>
     </a>
   </section>
 
-  <!-- Main Catalog & Standard Filter Bar -->
+  <!-- Editorial Story Band (Moved below hero for breathing room) -->
+  <section class="story-band" id="story" aria-labelledby="heroEditorialHeading">
+    <div class="story-band-inner">
+      <div class="story-col">
+        <span class="story-eyebrow">WHY VINTAGE, WHY NOW</span>
+        <h2 class="story-title" id="heroEditorialHeading">A Timepiece with Lived Character</h2>
+        <p class="story-copy">
+          A new watch tells you the time; a vintage watch tells you where time has been. You wind it by hand, feel the sweep of an older caliber, and wear the subtle patina that only decades can earn. Choosing mechanical heritage says something clear about the person wearing it: you care about how things are made, you aren&rsquo;t dressing to look like everyone else in the room, and you prefer objects with soul over disposable trends.
+        </p>
+      </div>
+
+      <div class="story-col">
+        <span class="story-eyebrow">CURATED FOR EVERY TEMPERAMENT</span>
+        <h2 class="story-title">A Watch for Every Way You Move</h2>
+        <p class="story-copy">
+          Whether you gravitate toward the quiet Indian classicism of a hand-wound HMT Janata, the bold 1970s geometry of an Orient TV dial, the Swiss mechanical warmth of a Favre-Leuba Duomatic, or the cult futurism of a Hoga Jump Hour, every piece in the House of Kāla archive is curated to match a distinct way of moving through the world.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Main Catalog & Filter Bar -->
   <main class="catalog-section" id="catalog">
     <div class="catalog-header">
       <div>
@@ -177,7 +101,17 @@
       </div>
     </div>
 
-    <!-- Compact Apple-Style Product Cards Grid -->
+    <div class="quick-brand-bar" id="quickBrandBar" role="navigation" aria-label="Quick filter by watchmaker">
+      <button type="button" class="quick-brand-pill is-active" data-brand="all" onclick="filterByBrand('all')">All Watchmakers</button>
+      <button type="button" class="quick-brand-pill" data-brand="HMT" onclick="filterByBrand('HMT')">HMT</button>
+      <button type="button" class="quick-brand-pill" data-brand="Citizen" onclick="filterByBrand('Citizen')">Citizen</button>
+      <button type="button" class="quick-brand-pill" data-brand="Orient" onclick="filterByBrand('Orient')">Orient</button>
+      <button type="button" class="quick-brand-pill" data-brand="Favre-Leuba" onclick="filterByBrand('Favre-Leuba')">Favre-Leuba</button>
+      <button type="button" class="quick-brand-pill" data-brand="Enicar" onclick="filterByBrand('Enicar')">Enicar</button>
+      <button type="button" class="quick-brand-pill" data-brand="Henri Sandoz & Fils" onclick="filterByBrand('Henri Sandoz & Fils')">Henri Sandoz &amp; Fils</button>
+      <button type="button" class="quick-brand-pill" data-brand="Hoga" onclick="filterByBrand('Hoga')">Hoga</button>
+    </div>
+
     <div class="watch-grid" id="watchGrid"></div>
   </main>
 
@@ -193,7 +127,6 @@
       </div>
 
       <div class="modal-grid">
-        <!-- Left Side: Scrollable / Swipeable Multi-Image Gallery + Cream Zoom Toggle -->
         <div class="modal-gallery-col">
           <div class="gallery-scroller-wrap">
             <button type="button" class="gallery-arrow prev" id="prevImgBtn" aria-label="Previous image">
@@ -224,7 +157,6 @@
           <div class="gallery-dots" id="galleryDots"></div>
         </div>
 
-        <!-- Right Side: Full Information, Specs, Strap Selector & Add to Cart -->
         <div class="modal-details-col">
           <span class="modal-eyebrow" id="modalEyebrow">CURATED ARCHIVE</span>
           <h2 class="modal-title" id="modalTitle">Watch Name</h2>
@@ -233,7 +165,6 @@
 
           <div class="modal-specs-list" id="modalSpecsList"></div>
 
-          <!-- Strap Selector -->
           <div class="modal-strap-section" id="modalStrapSection">
             <label for="modalStrapSelect" class="modal-strap-label">Select Strap</label>
             <select id="modalStrapSelect" class="modal-strap-select" onchange="handleModalStrapChange()"></select>
@@ -266,84 +197,10 @@
     </div>
   </div>
 
-  <!-- SHARED INQUIRY / PRODUCT CONTACT MODAL -->
-  <div class="inquiry-modal-backdrop" id="inquiryModalBackdrop" aria-hidden="true">
-    <div class="inquiry-modal-card" role="dialog" aria-modal="true" aria-labelledby="inquiryModalTitle">
-      <div class="modal-top-bar">
-        <button type="button" class="modal-close-btn" id="closeInquiryModalBtn" aria-label="Close contact form">
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M18 6L6 18M6 6l12 12" />
-          </svg>
-        </button>
-      </div>
+  <div id="inquiryModalMount"></div>
+  <div id="siteFooterMount"></div>
 
-      <span class="inquiry-eyebrow" id="inquiryEyebrow">HOUSE OF KĀLA</span>
-      <h2 class="inquiry-title" id="inquiryModalTitle">Get in Touch</h2>
-      <p class="inquiry-subtitle" id="inquirySubtitle">Share your details and preferred way to connect.</p>
-
-      <form class="inquiry-form" id="inquiryForm">
-        <input type="hidden" id="inquirySourceType" name="sourceType" value="inquiry" />
-        <input type="hidden" id="inquiryProductId" name="productId" value="" />
-        <input type="hidden" id="inquiryProductBrand" name="productBrand" value="" />
-        <input type="hidden" id="inquiryProductName" name="productName" value="" />
-        <input type="hidden" id="inquiryProductSpecs" name="productSpecs" value="" />
-
-        <div class="inquiry-field">
-          <label for="clientName">Name</label>
-          <input type="text" id="clientName" name="name" required placeholder="Your full name" />
-        </div>
-
-        <div class="inquiry-field">
-          <label for="clientEmail">Email</label>
-          <input type="email" id="clientEmail" name="email" placeholder="you@example.com" />
-        </div>
-
-        <div class="inquiry-field">
-          <label for="preferredContact">Preferred Method of Contact</label>
-          <select id="preferredContact" name="preferredContact" required>
-            <option value="Email">Email</option>
-            <option value="Phone Call">Phone Call</option>
-            <option value="WhatsApp">WhatsApp</option>
-          </select>
-        </div>
-
-        <div class="inquiry-field">
-          <label for="contactHandle">Phone / WhatsApp Number</label>
-          <input type="tel" id="contactHandle" name="phone" placeholder="+91 98765 43210" />
-        </div>
-
-        <div class="inquiry-field">
-          <label for="clientMessage">Note or Question (Optional)</label>
-          <textarea id="clientMessage" name="message" placeholder="Anything else you'd like to share..."></textarea>
-        </div>
-
-        <p class="inquiry-error" id="inquiryContactError" role="alert" style="display: none;"></p>
-
-        <button type="submit" class="btn-primary inquiry-submit-btn">Send Inquiry</button>
-      </form>
-
-      <div class="inquiry-confirmation" id="inquiryConfirmation" style="display: none;">
-        <h3>Inquiry Noted</h3>
-        <p id="inquiryConfirmationText">Thank you—we have captured your request and will reach out via your preferred channel.</p>
-        <button type="button" class="btn-primary" id="inquiryDoneBtn">Done</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Footer -->
-  <footer class="site-footer" id="heritage">
-    <div class="footer-inner">
-      <div class="footer-brand">
-        <span class="devanagari">काल</span>
-        <h3>HOUSE OF KĀLA</h3>
-        <p>Preserving mechanical heritage in India &amp; beyond.</p>
-      </div>
-      <div class="footer-note">
-        <p>&copy; 2026 House of Kāla. Every timepiece authenticated &amp; serviced.</p>
-      </div>
-    </div>
-  </footer>
-
+  <script src="layout.js" defer></script>
   <script src="cart.js" defer></script>
   <script src="script.js" defer></script>
   <script src="inquiry.js" defer></script>
@@ -408,14 +265,16 @@
         activeAnimationId = window.requestAnimationFrame(step);
       }
 
-      document.querySelectorAll('a[href="#catalog"]').forEach((link) => {
+      document.querySelectorAll('a[href="#catalog"], a[href="#story"]').forEach((link) => {
         link.addEventListener("click", (event) => {
-          const targetEl = document.getElementById("catalog");
+          const hash = link.getAttribute("href");
+          const targetId = hash ? hash.slice(1) : "";
+          const targetEl = targetId ? document.getElementById(targetId) : null;
           if (!targetEl) return;
           event.preventDefault();
           smoothGlideToElement(targetEl, 1250);
           if (history.replaceState) {
-            history.replaceState(null, "", "#catalog");
+            history.replaceState(null, "", hash);
           }
         });
       });

@@ -38,6 +38,7 @@ const watches = [
     year: "Vintage",
     movement: "Manual Wind",
     condition: "Refurbished",
+    soldOut: false,
     stock: 1,
     bracelet: "Mustard Suede Strap",
     caseSize: "35–36 mm Polished Stainless Steel",
@@ -61,6 +62,7 @@ const watches = [
     year: "1970s",
     movement: "Automatic",
     condition: "Patina",
+    soldOut: false,
     stock: 1,
     bracelet: "Integrated Stainless Steel Link Bracelet",
     caseSize: "Hooded Space-Age Rectangular Case",
@@ -84,6 +86,7 @@ const watches = [
     year: "1970s",
     movement: "Automatic",
     condition: "Patina",
+    soldOut: false,
     stock: 1,
     bracelet: "Multi-Row Brick-Link Stainless Steel Bracelet",
     caseSize: "Stainless Steel TV-Case (Ref. OS469C033)",
@@ -107,6 +110,7 @@ const watches = [
     year: "1970s",
     movement: "Automatic",
     condition: "Patina",
+    soldOut: false,
     stock: 1,
     bracelet: "Vintage Multi-Link Stainless Steel Bracelet",
     caseSize: "Stainless Steel Tonneau TV-Case (Ref. OS469C957)",
@@ -130,6 +134,7 @@ const watches = [
     year: "1970s",
     movement: "Automatic",
     condition: "Patina",
+    soldOut: false,
     stock: 1,
     bracelet: "18mm Dark Brown Stitched Genuine Leather Strap",
     caseSize: "Stainless Steel Cushion Case (Ref. 59933 RM)",
@@ -153,6 +158,7 @@ const watches = [
     year: "Vintage",
     movement: "Manual Wind",
     condition: "Refurbished",
+    soldOut: false,
     stock: 1,
     bracelet: "Deep Indigo Stitched Genuine Leather Strap",
     caseSize: "Polished Stainless Steel (Exhibition Caseback)",
@@ -177,6 +183,7 @@ const watches = [
     year: "Vintage",
     movement: "Manual Wind",
     condition: "Refurbished",
+    soldOut: false,
     stock: 1,
     bracelet: "Black Strap",
     caseSize: "Cushion Case",
@@ -202,6 +209,7 @@ const watches = [
     year: "Vintage",
     movement: "Manual Wind",
     condition: "Refurbished",
+    soldOut: false,
     stock: 1,
     bracelet: "Black Woven Strap",
     caseSize: "Round Dress Case",
@@ -225,6 +233,7 @@ const watches = [
     year: "Vintage",
     movement: "Manual Wind",
     condition: "Refurbished",
+    soldOut: false,
     stock: 1,
     bracelet: "Black Strap",
     caseSize: "Cushion Case",
@@ -248,6 +257,7 @@ const watches = [
     year: "Vintage",
     movement: "Manual Wind",
     condition: "Patina",
+    soldOut: false,
     stock: 1,
     bracelet: "Brown Croc-Embossed Leather Strap",
     caseSize: "Cushion/Barrel Case",
@@ -271,6 +281,7 @@ const watches = [
     year: "Vintage",
     movement: "Manual Wind",
     condition: "Refurbished",
+    soldOut: false,
     stock: 1,
     bracelet: "Black Strap",
     caseSize: "Cushion Case",
@@ -293,6 +304,7 @@ const watches = [
     year: "Vintage",
     movement: "Manual Wind",
     condition: "Patina",
+    soldOut: false,
     stock: 1,
     bracelet: "Black Strap",
     caseSize: "Round Stainless Steel Case",
@@ -316,6 +328,7 @@ const watches = [
     year: "Vintage",
     movement: "Manual Wind",
     condition: "Refurbished",
+    soldOut: false,
     stock: 1,
     bracelet: "Amber Strap",
     caseSize: "Cushion Case",
@@ -339,6 +352,7 @@ const watches = [
     year: "Vintage",
     movement: "Manual Wind",
     condition: "Refurbished",
+    soldOut: false,
     stock: 1,
     bracelet: "Black Strap",
     caseSize: "Cushion Case",
@@ -361,6 +375,7 @@ const watches = [
     year: "Vintage",
     movement: "Manual Wind",
     condition: "Refurbished",
+    soldOut: false,
     stock: 1,
     bracelet: "Brown Leather Strap",
     caseSize: "Cushion/TV Case",
@@ -384,6 +399,7 @@ const watches = [
     year: "Vintage",
     movement: "Automatic",
     condition: "Patina",
+    soldOut: false,
     stock: 1,
     bracelet: "Stainless Steel Link Bracelet",
     caseSize: "Cushion Steel Case (Dolphin & Saturn Caseback)",
@@ -406,6 +422,7 @@ const watches = [
     year: "Vintage",
     movement: "Manual Wind",
     condition: "Refurbished",
+    soldOut: false,
     stock: 1,
     bracelet: "Interlocking Steel Link Bracelet",
     caseSize: "Cushion Case",
@@ -428,6 +445,7 @@ const watches = [
     year: "Vintage",
     movement: "Manual Wind",
     condition: "Refurbished",
+    soldOut: false,
     stock: 1,
     bracelet: "Multi-Row Steel Link Bracelet",
     caseSize: "Cushion Case",
@@ -450,6 +468,7 @@ const watches = [
     year: "Vintage",
     movement: "Manual Wind",
     condition: "Patina",
+    soldOut: false,
     stock: 1,
     bracelet: "Black Fabric/Webbing Strap",
     caseSize: "Round Gold-Tone Case",
@@ -472,6 +491,7 @@ const watches = [
     year: "Vintage",
     movement: "Manual Wind",
     condition: "Refurbished",
+    soldOut: false,
     stock: 1,
     bracelet: "Strap",
     caseSize: "Standard Vintage Case",
@@ -676,7 +696,7 @@ function applySheetRowsToWatches(rows) {
 }
 
 async function syncInventorySheet() {
-  if (!INVENTORY_SHEET_CSV_URL || !el.watchGrid) return;
+  if (!INVENTORY_SHEET_CSV_URL) return;
 
   try {
     const cachedRaw = sessionStorage.getItem(INVENTORY_CACHE_KEY);
@@ -685,6 +705,7 @@ async function syncInventorySheet() {
       if (cached && Array.isArray(cached.rows) && Date.now() - cached.savedAt < INVENTORY_CACHE_TTL_MS) {
         if (applySheetRowsToWatches(cached.rows)) {
           applyFilters();
+          window.dispatchEvent(new CustomEvent("hok:inventorysync"));
         }
         return;
       }
@@ -706,6 +727,7 @@ async function syncInventorySheet() {
 
     if (applySheetRowsToWatches(rows)) {
       applyFilters();
+      window.dispatchEvent(new CustomEvent("hok:inventorysync"));
     }
   } catch (_) {}
 }
@@ -721,6 +743,9 @@ function setMenuOpen(open) {
   const triggerBtn = el.watchmakersTrigger && el.watchmakersTrigger.querySelector("button");
   if (triggerBtn) triggerBtn.setAttribute("aria-expanded", String(open));
 }
+
+window.openMenu = () => setMenuOpen(true);
+window.closeMenu = () => setMenuOpen(false);
 
 if (el.watchmakersTrigger) {
   el.watchmakersTrigger.addEventListener("mouseenter", () => {
@@ -762,11 +787,25 @@ function updateBrandHeader() {
   el.activeBrandBadge.style.display = filtered ? "inline-flex" : "none";
   if (filtered) el.badgeText.textContent = selectedBrand;
   el.catalogHeading.textContent = filtered ? `${selectedBrand} Timepieces` : "All Timepieces";
+    document.querySelectorAll("#quickBrandBar .quick-brand-pill").forEach((pill) => {
+    pill.classList.toggle("is-active", pill.dataset.brand === selectedBrand);
+  });
+
 }
 
 function selectBrandFromMenu(brand) {
-  selectedBrand = brand;
   setMenuOpen(false);
+
+  if (!el.watchGrid) {
+    const targetUrl =
+      brand === "all"
+        ? "index.html#catalog"
+        : `index.html?brand=${encodeURIComponent(brand)}#catalog`;
+    window.location.href = targetUrl;
+    return;
+  }
+
+  selectedBrand = brand;
   updateBrandHeader();
   applyFilters();
   const catalogEl = document.getElementById("catalog");
@@ -1313,7 +1352,12 @@ window.addEventListener("hok:currencychange", () => {
   }
 });
 
-// Start catalog render and sync live sheet updates (with session caching)
+const initialBrandParam = new URLSearchParams(window.location.search).get("brand");
+if (initialBrandParam) {
+  selectedBrand = initialBrandParam;
+  updateBrandHeader();
+}
+
 applyFilters();
 syncInventorySheet();
 
@@ -1361,7 +1405,6 @@ function initHeroWatchDock() {
   const currentShifts = items.map(() => 0);
 
   let baseItemWidth = 42;
-  let baseItemHeight = 52;
   let pointerClientX = null;
   let currentGlowX = null;
   let isHovering = false;
@@ -1372,7 +1415,7 @@ function initHeroWatchDock() {
     const count = items.length;
     const usableWidth = Math.max(700, track.clientWidth - 130);
     baseItemWidth = Math.max(32, Math.min(44, Math.floor((usableWidth - GAP_PX * (count - 1)) / count)));
-    baseItemHeight = Math.round(baseItemWidth * 1.24);
+    const baseItemHeight = Math.round(baseItemWidth * 1.24);
 
     track.style.gap = `${GAP_PX}px`;
     items.forEach((item) => {

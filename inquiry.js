@@ -27,36 +27,6 @@ const inquiryContactError = document.getElementById("inquiryContactError");
 
 let savedScrollYBeforeInquiry = 0;
 
-// Lightweight mobile menu support for subpages (byo.html, heritage.html) where script.js isn't loaded
-(function ensureSubpageMobileMenu() {
-  if (typeof openMenu === "function" && typeof closeMenu === "function") return;
-
-  const header = document.getElementById("siteHeader");
-  const menuBtn = document.getElementById("mobileMenuBtn");
-  const backdrop = document.getElementById("menuBackdrop");
-  if (!header || !menuBtn) return;
-
-  window.openMenu = function () {
-    header.classList.add("menu-open");
-    if (backdrop) backdrop.classList.add("active");
-    menuBtn.setAttribute("aria-expanded", "true");
-  };
-
-  window.closeMenu = function () {
-    header.classList.remove("menu-open");
-    if (backdrop) backdrop.classList.remove("active");
-    menuBtn.setAttribute("aria-expanded", "false");
-  };
-
-  menuBtn.addEventListener("click", () => {
-    header.classList.contains("menu-open") ? window.closeMenu() : window.openMenu();
-  });
-
-  if (backdrop) {
-    backdrop.addEventListener("click", window.closeMenu);
-  }
-})();
-
 function clearInquiryContactError() {
   if (inquiryContactError) {
     inquiryContactError.textContent = "";
@@ -276,7 +246,6 @@ if (inquiryForm && !inquiryForm.dataset.inquiryBound) {
   });
 }
 
-// Auto-open general inquiry modal if navigated from another page with ?contact=inquiry
 function handleUrlInquiryParam() {
   const params = new URLSearchParams(window.location.search);
   if (params.get("contact") === "inquiry") {
