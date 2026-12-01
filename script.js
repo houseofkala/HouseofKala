@@ -5,6 +5,7 @@ const INVENTORY_SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-
 const STRAPS_REFERENCE_IMAGE = "./images/straps.jpeg";
 const INVENTORY_CACHE_KEY = "house_of_kala_inventory_csv_v1";
 const INVENTORY_CACHE_TTL_MS = 5 * 60 * 1000;
+const INVENTORY_FETCH_TIMEOUT_MS = 4500;
 
 const watches = [
   {
@@ -519,6 +520,8 @@ let isSlideZoomed = false;
 let selectedModalStrapId = "pictured-strap";
 let addToCartResetTimer = null;
 let savedScrollYBeforeProductModal = 0;
+const cardElementsById = new Map();
+let emptyStateEl = null;
 
 const el = {
   siteHeader: document.getElementById("siteHeader"),
@@ -704,6 +707,7 @@ async function syncInventorySheet() {
       const cached = JSON.parse(cachedRaw);
       if (cached && Array.isArray(cached.rows) && Date.now() - cached.savedAt < INVENTORY_CACHE_TTL_MS) {
         if (applySheetRowsToWatches(cached.rows)) {
+          refreshCatalogCardsState();
           applyFilters();
           window.dispatchEvent(new CustomEvent("hok:inventorysync"));
         }
@@ -712,8 +716,13 @@ async function syncInventorySheet() {
     }
   } catch (_) {}
 
+  const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
+  const timeoutId = controller
+    ? setTimeout(() => controller.abort(), INVENTORY_FETCH_TIMEOUT_MS)
+    : null;
+
   try {
-    const res = await fetch(INVENTORY_SHEET_CSV_URL);
+    const res = await fetch(INVENTORY_SHEET_CSV_URL, controller ? { signal: controller.signal } : undefined);
     if (!res.ok) return;
     const rows = parseCsvRows(await res.text());
     if (rows.length < 2) return;
@@ -726,10 +735,13 @@ async function syncInventorySheet() {
     } catch (_) {}
 
     if (applySheetRowsToWatches(rows)) {
+      refreshCatalogCardsState();
       applyFilters();
       window.dispatchEvent(new CustomEvent("hok:inventorysync"));
     }
-  } catch (_) {}
+  } catch (_) {} finally {
+    if (timeoutId) clearTimeout(timeoutId);
+  }
 }
 
 // =========================================
@@ -779,18 +791,20 @@ if (el.menuBackdrop) {
 }
 
 // =========================================
-// FILTERING, SORTING & CATALOG RENDERING
+// FILTERING, SORTING & PERSISTENT DOM CATALOG
 // =========================================
 function updateBrandHeader() {
-  if (!el.activeBrandBadge || !el.badgeText || !el.catalogHeading) return;
   const filtered = selectedBrand !== "all";
-  el.activeBrandBadge.style.display = filtered ? "inline-flex" : "none";
-  if (filtered) el.badgeText.textContent = selectedBrand;
-  el.catalogHeading.textContent = filtered ? `${selectedBrand} Timepieces` : "All Timepieces";
-    document.querySelectorAll("#quickBrandBar .quick-brand-pill").forEach((pill) => {
+  if (el.activeBrandBadge && el.badgeText) {
+    el.activeBrandBadge.style.display = filtered ? "inline-flex" : "none";
+    if (filtered) el.badgeText.textContent = selectedBrand;
+  }
+  if (el.catalogHeading) {
+    el.catalogHeading.textContent = filtered ? `${selectedBrand} Timepieces` : "All Timepieces";
+  }
+  document.querySelectorAll("#quickBrandBar .quick-brand-pill").forEach((pill) => {
     pill.classList.toggle("is-active", pill.dataset.brand === selectedBrand);
   });
-
 }
 
 function selectBrandFromMenu(brand) {
@@ -830,39 +844,6 @@ function resetAllFilters() {
   applyFilters();
 }
 
-function applyFilters() {
-  if (!el.watchGrid) return;
-  const movementEl = document.getElementById("movementFilter");
-  const conditionEl = document.getElementById("conditionFilter");
-  const sortEl = document.getElementById("priceSort");
-
-  const movement = movementEl ? movementEl.value : "all";
-  const condition = conditionEl ? conditionEl.value : "all";
-  const sortOrder = sortEl ? sortEl.value : "featured";
-  const currency = getActiveCurrency();
-
-  const list = watches.filter(
-    (w) =>
-      (selectedBrand === "all" || w.brand === selectedBrand) &&
-      (movement === "all" || w.movement === movement) &&
-      (condition === "all" || w.condition === condition)
-  );
-
-  if (sortOrder === "low-to-high" || sortOrder === "high-to-low") {
-    const dir = sortOrder === "low-to-high" ? 1 : -1;
-    list.sort((a, b) => {
-      const priceA = currency === "USD" ? Number(a.priceUsd) || 0 : Number(a.priceInr) || 0;
-      const priceB = currency === "USD" ? Number(b.priceUsd) || 0 : Number(b.priceInr) || 0;
-      if (priceA === 0 && priceB === 0) return 0;
-      if (priceA === 0) return 1;
-      if (priceB === 0) return -1;
-      return (priceA - priceB) * dir;
-    });
-  }
-
-  renderWatches(list);
-}
-
 function handleImageFallback(img) {
   if (!img || img.dataset.fallbackTried) return;
   img.dataset.fallbackTried = "true";
@@ -876,24 +857,11 @@ function handleCardThumbClick(event, watchId, index) {
   openProductModal(watchId, index);
 }
 
-function renderWatches(list) {
-  if (!el.watchGrid) return;
-  if (el.itemCount) {
-    el.itemCount.textContent = `Showing ${list.length} curated ${list.length === 1 ? "watch" : "watches"}`;
-  }
+function buildCatalogCardsOnce() {
+  if (!el.watchGrid || cardElementsById.size > 0) return;
 
-  if (!list.length) {
-    el.watchGrid.innerHTML = `
-      <div style="grid-column: 1 / -1; text-align: center; padding: 60px 20px;">
-        <p style="font-size: 1.65rem; margin-bottom: 14px;">No timepieces match this exact combination.</p>
-        <button type="button" class="btn-primary" onclick="resetAllFilters()">Reset Filters</button>
-      </div>
-    `;
-    return;
-  }
-
-  el.watchGrid.innerHTML = list
-    .map((w) => {
+  el.watchGrid.innerHTML = watches
+    .map((w, defaultIdx) => {
       const imgs = getGalleryImages(w);
       const soldOut = isSoldOut(w);
       const thumbs = imgs
@@ -906,17 +874,22 @@ function renderWatches(list) {
             title="View photo ${idx + 1}"
             onclick="handleCardThumbClick(event, ${w.id}, ${idx})"
           >
-            <img src="${src}" alt="${w.name} preview ${idx + 1}" loading="lazy" onerror="handleImageFallback(this)" />
+            <img src="${src}" alt="${w.name} preview ${idx + 1}" loading="lazy" decoding="async" onerror="handleImageFallback(this)" />
           </button>
         `
         )
         .join("");
 
       return `
-        <article class="watch-card ${soldOut ? "is-sold-out" : ""}" onclick="openProductModal(${w.id}, 0)">
+        <article
+          class="watch-card ${soldOut ? "is-sold-out" : ""}"
+          data-watch-id="${w.id}"
+          style="order: ${defaultIdx};"
+          onclick="openProductModal(${w.id}, 0)"
+        >
           <span class="card-eyebrow">${w.brand} &bull; ${w.condition}</span>
           <div class="card-media-stage">
-            <img src="${imgs[0] || ""}" alt="${w.name}" loading="lazy" onerror="handleImageFallback(this)" />
+            <img src="${imgs[0] || ""}" alt="${w.name}" loading="lazy" decoding="async" onerror="handleImageFallback(this)" />
             ${soldOut ? `<div class="sold-out-banner" aria-label="Sold out">Sold Out &bull; Archived</div>` : ""}
           </div>
           <h3 class="card-title">${w.name}</h3>
@@ -927,6 +900,98 @@ function renderWatches(list) {
       `;
     })
     .join("");
+
+  el.watchGrid.querySelectorAll(".watch-card[data-watch-id]").forEach((card) => {
+    cardElementsById.set(Number(card.dataset.watchId), card);
+  });
+
+  emptyStateEl = document.createElement("div");
+  emptyStateEl.style.cssText = "grid-column: 1 / -1; text-align: center; padding: 60px 20px; display: none;";
+  emptyStateEl.innerHTML = `
+    <p style="font-size: 1.65rem; margin-bottom: 14px;">No timepieces match this exact combination.</p>
+    <button type="button" class="btn-primary" onclick="resetAllFilters()">Reset Filters</button>
+  `;
+  el.watchGrid.appendChild(emptyStateEl);
+}
+
+function refreshCatalogCardsState() {
+  watches.forEach((w) => {
+    const card = cardElementsById.get(Number(w.id));
+    if (!card) return;
+    const soldOut = isSoldOut(w);
+    card.classList.toggle("is-sold-out", soldOut);
+
+    const priceEl = card.querySelector(".card-price");
+    if (priceEl) priceEl.textContent = formatWatchPrice(w);
+
+    const stage = card.querySelector(".card-media-stage");
+    if (stage) {
+      let banner = stage.querySelector(".sold-out-banner");
+      if (soldOut && !banner) {
+        banner = document.createElement("div");
+        banner.className = "sold-out-banner";
+        banner.setAttribute("aria-label", "Sold out");
+        banner.textContent = "Sold Out • Archived";
+        stage.appendChild(banner);
+      } else if (!soldOut && banner) {
+        banner.remove();
+      }
+    }
+  });
+}
+
+function applyFilters() {
+  if (!el.watchGrid) return;
+  if (cardElementsById.size === 0) buildCatalogCardsOnce();
+
+  const movementEl = document.getElementById("movementFilter");
+  const conditionEl = document.getElementById("conditionFilter");
+  const sortEl = document.getElementById("priceSort");
+
+  const movement = movementEl ? movementEl.value : "all";
+  const condition = conditionEl ? conditionEl.value : "all";
+  const sortOrder = sortEl ? sortEl.value : "featured";
+  const currency = getActiveCurrency();
+
+  const matching = [];
+
+  watches.forEach((w, defaultIdx) => {
+    const card = cardElementsById.get(Number(w.id));
+    if (!card) return;
+
+    const isMatch =
+      (selectedBrand === "all" || w.brand === selectedBrand) &&
+      (movement === "all" || w.movement === movement) &&
+      (condition === "all" || w.condition === condition);
+
+    card.style.display = isMatch ? "" : "none";
+    card.style.order = String(defaultIdx);
+    if (isMatch) matching.push(w);
+  });
+
+  if (sortOrder === "low-to-high" || sortOrder === "high-to-low") {
+    const dir = sortOrder === "low-to-high" ? 1 : -1;
+    const sorted = [...matching].sort((a, b) => {
+      const priceA = currency === "USD" ? Number(a.priceUsd) || 0 : Number(a.priceInr) || 0;
+      const priceB = currency === "USD" ? Number(b.priceUsd) || 0 : Number(b.priceInr) || 0;
+      if (priceA === 0 && priceB === 0) return 0;
+      if (priceA === 0) return 1;
+      if (priceB === 0) return -1;
+      return (priceA - priceB) * dir;
+    });
+    sorted.forEach((w, idx) => {
+      const card = cardElementsById.get(Number(w.id));
+      if (card) card.style.order = String(idx);
+    });
+  }
+
+  if (el.itemCount) {
+    el.itemCount.textContent = `Showing ${matching.length} curated ${matching.length === 1 ? "watch" : "watches"}`;
+  }
+
+  if (emptyStateEl) {
+    emptyStateEl.style.display = matching.length === 0 ? "block" : "none";
+  }
 }
 
 // =========================================
@@ -1197,7 +1262,7 @@ function renderModalGallery() {
     .map(
       (src, idx) => `
       <div class="modal-slide">
-        <img src="${src}" alt="${activeWatch.name} — view ${idx + 1}" onerror="handleImageFallback(this)" />
+        <img src="${src}" alt="${activeWatch.name} — view ${idx + 1}" decoding="async" onerror="handleImageFallback(this)" />
       </div>
     `
     )
@@ -1326,6 +1391,7 @@ document.addEventListener("keydown", (e) => {
 });
 
 window.addEventListener("hok:currencychange", () => {
+  refreshCatalogCardsState();
   applyFilters();
   if (activeWatch && el.modalBackdrop && el.modalBackdrop.classList.contains("open")) {
     const soldOut = isSoldOut(activeWatch);
@@ -1358,6 +1424,7 @@ if (initialBrandParam) {
   updateBrandHeader();
 }
 
+buildCatalogCardsOnce();
 applyFilters();
 syncInventorySheet();
 
@@ -1378,6 +1445,7 @@ function initHeroWatchDock() {
   const GAP_PX = 10;
   const SMOOTHING = 0.22;
 
+  const dockLoadMode = desktopMedia.matches ? "eager" : "lazy";
   track.innerHTML = watches
     .map((w) => {
       const firstImg = (w.images && w.images[0]) || "";
@@ -1391,7 +1459,7 @@ function initHeroWatchDock() {
           aria-label="Inspect ${w.name}"
           onclick="openProductModal(${w.id}, 0)"
         >
-          <img src="${firstImg}" alt="${w.name}" loading="lazy" onerror="handleImageFallback(this)" />
+          <img src="${firstImg}" alt="${w.name}" loading="${dockLoadMode}" decoding="async" onerror="handleImageFallback(this)" />
         </button>
       `;
     })
@@ -1399,6 +1467,13 @@ function initHeroWatchDock() {
 
   const items = Array.from(track.querySelectorAll(".hero-dock-item"));
   if (!items.length) return;
+
+  if (desktopMedia.matches) {
+    items.forEach((item) => {
+      const img = item.querySelector("img");
+      if (img) img.loading = "eager";
+    });
+  }
 
   const currentScales = items.map(() => 1);
   const targetScales = items.map(() => 1);
