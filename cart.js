@@ -13,6 +13,7 @@ const HOK_CURRENCY_KEY = "house_of_kala_currency_v1";
 const DROPDOWN_STRAP_OPTIONS = [
   { id: "black-woven-nylon", label: "Black Woven Nylon Strap", extraInr: 250, extraUsd: 5 },
   { id: "black-matte-fabric", label: "Black Matte Canvas / Fabric Strap", extraInr: 250, extraUsd: 5 },
+  { id: "mustard-matte-fabric", label: "Mustard Matte Canvas / Fabric Strap", extraInr: 250, extraUsd: 5 },
   { id: "black-smooth-leather", label: "Smooth Black Leather Strap", extraInr: 250, extraUsd: 5 },
   { id: "brown-croc-leather", label: "Brown Croc-Embossed Leather Strap", extraInr: 250, extraUsd: 5 }
 ];
