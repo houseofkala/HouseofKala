@@ -1736,7 +1736,7 @@ function initHeroWatchDock() {
 
   const dockWatches = getJumbledDockWatches(watches);
   const dockLoadMode = desktopMedia.matches ? "eager" : "lazy";
-  const desktopInitialTitle = "Brush over a piece. Find the one that fits.";
+  const initialCaptionTitle = "Brush over a piece. Find the one that fits.";
   const initialCaptionBio = `Explore ${dockWatches.length} curated mechanical & vintage pieces`;
 
   track.innerHTML = dockWatches
@@ -1801,28 +1801,36 @@ function initHeroWatchDock() {
     if (bioEl.textContent !== bioText) bioEl.textContent = bioText;
   }
 
+  let hasMobileScrolled = false;
+  let isProgrammaticMobileScroll = false;
+  let programmaticScrollTimer = null;
+
   function centerMobileTrackOnSeiko() {
     if (desktopMedia.matches || !seikoItem) return;
     const targetLeft = Math.max(
       0,
       seikoItem.offsetLeft + seikoItem.offsetWidth / 2 - track.clientWidth / 2
     );
+    isProgrammaticMobileScroll = true;
+    clearTimeout(programmaticScrollTimer);
     const prevBehavior = track.style.scrollBehavior;
     track.style.scrollBehavior = "auto";
     track.scrollLeft = targetLeft;
     requestAnimationFrame(() => {
-      track.scrollLeft = targetLeft;
+      if (!hasMobileScrolled) {
+        track.scrollLeft = targetLeft;
+      }
       track.style.scrollBehavior = prevBehavior || "";
+      programmaticScrollTimer = setTimeout(() => {
+        isProgrammaticMobileScroll = false;
+      }, 120);
     });
   }
 
-  function syncMobileCenteredCaption(fallbackToSeiko = false) {
+  function syncMobileCenteredCaption(fallbackToDefault = false) {
     if (desktopMedia.matches) return;
-    if (fallbackToSeiko && seikoItem) {
-      setDockCaption(
-        seikoItem.dataset.watchTitle || "",
-        seikoItem.dataset.watchBio || initialCaptionBio
-      );
+    if (fallbackToDefault) {
+      setDockCaption(initialCaptionTitle, initialCaptionBio);
       return;
     }
 
@@ -1843,16 +1851,15 @@ function initHeroWatchDock() {
 
     if (closest) {
       setDockCaption(
-        closest.dataset.watchTitle || "",
+        closest.dataset.watchTitle || initialCaptionTitle,
         closest.dataset.watchBio || initialCaptionBio
       );
     }
   }
 
-  let hasMobileScrolled = false;
   let mobileScrollRaf = null;
   track.addEventListener("scroll", () => {
-    if (desktopMedia.matches) return;
+    if (desktopMedia.matches || isProgrammaticMobileScroll) return;
     hasMobileScrolled = true;
     if (mobileScrollRaf === null) {
       mobileScrollRaf = requestAnimationFrame(() => {
@@ -1864,6 +1871,7 @@ function initHeroWatchDock() {
 
   prevArrow.addEventListener("click", (e) => {
     e.stopPropagation();
+    isProgrammaticMobileScroll = false;
     hasMobileScrolled = true;
     const step = (items[0] ? items[0].offsetWidth : 96) + 14;
     const nextLeft = Math.max(0, track.scrollLeft - step);
@@ -1872,6 +1880,7 @@ function initHeroWatchDock() {
 
   nextArrow.addEventListener("click", (e) => {
     e.stopPropagation();
+    isProgrammaticMobileScroll = false;
     hasMobileScrolled = true;
     const step = (items[0] ? items[0].offsetWidth : 96) + 14;
     const maxLeft = Math.max(0, track.scrollWidth - track.clientWidth);
@@ -1922,10 +1931,8 @@ function initHeroWatchDock() {
       for (let i = 0; i < targetScales.length; i++) {
         targetScales[i] = 1;
       }
-      if (desktopMedia.matches) {
-        setDockCaption(desktopInitialTitle, initialCaptionBio);
-      } else if (!hasMobileScrolled) {
-        syncMobileCenteredCaption(true);
+      if (desktopMedia.matches || !hasMobileScrolled) {
+        setDockCaption(initialCaptionTitle, initialCaptionBio);
       }
       return;
     }
@@ -1958,7 +1965,7 @@ function initHeroWatchDock() {
         closestItem.dataset.watchBio || ""
       );
     } else {
-      setDockCaption(desktopInitialTitle, initialCaptionBio);
+      setDockCaption(initialCaptionTitle, initialCaptionBio);
     }
   }
 
@@ -2093,23 +2100,26 @@ function initHeroWatchDock() {
         syncMobileCenteredCaption(false);
       } else {
         centerMobileTrackOnSeiko();
-        syncMobileCenteredCaption(true);
+        setDockCaption(initialCaptionTitle, initialCaptionBio);
       }
       return;
     }
     if (!isHovering) {
-      setDockCaption(desktopInitialTitle, initialCaptionBio);
+      setDockCaption(initialCaptionTitle, initialCaptionBio);
     }
     startLoop();
   }, { passive: true });
 
+  window.addEventListener("load", () => {
+    if (!desktopMedia.matches && !hasMobileScrolled) {
+      centerMobileTrackOnSeiko();
+      setDockCaption(initialCaptionTitle, initialCaptionBio);
+    }
+  }, { passive: true });
+
   applyBaseSizing();
   centerMobileTrackOnSeiko();
-  if (desktopMedia.matches) {
-    setDockCaption(desktopInitialTitle, initialCaptionBio);
-  } else {
-    syncMobileCenteredCaption(true);
-  }
+  setDockCaption(initialCaptionTitle, initialCaptionBio);
 }
 
 initHeroWatchDock();
