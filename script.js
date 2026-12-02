@@ -40,7 +40,7 @@ const watches = [
     caseSize: "35mm Stainless Steel",
     caliber: "Citizen 6355 Quartz",
     priceInr: 25000,
-    priceUsd: 250,
+    priceUsd: 270,
     description:
       "Vintage Citizen Elegance Triple Calendar featuring day, date, and month indicators, a refined 35mm stainless steel case, and a dark brown embossed leather strap.",
     images: [
@@ -64,8 +64,8 @@ const watches = [
     bracelet: "Mustard Suede Strap",
     caseSize: "35–36 mm Polished Stainless Steel",
     caliber: "HMT Caliber 0231 (17 Jewels, Citizen 0201 Architecture)",
-    priceInr: 3500,
-    priceUsd: 45,
+    priceInr: 3000,
+    priceUsd: 30,
     description:
       "Classic Indian horology featuring a silver radial sunburst dial, red-tipped central sweeping seconds hand, 17-jewel hand-wound mechanical movement, and a warm mustard-tan suede strap. Refurbished, inspected, and ready for the wrist.",
     images: [
@@ -89,8 +89,8 @@ const watches = [
     bracelet: "Integrated Stainless Steel Link Bracelet",
     caseSize: "Hooded Space-Age Rectangular Case",
     caliber: "Swiss 17-Jewel Automatic Direct-Read",
-    priceInr: 0,
-    priceUsd: 0,
+    priceInr: 26500,
+    priceUsd: 285,
     description:
       "1970s Swiss space-age direct-read jump hour automatic featuring rotating hour, minute, and seconds discs behind a cobalt blue metallic dial plate with a vibrant orange-red center pointer and integrated link bracelet.",
     images: [
@@ -114,8 +114,8 @@ const watches = [
     bracelet: "Multi-Row Brick-Link Stainless Steel Bracelet",
     caseSize: "Stainless Steel TV-Case (Ref. OS469C033)",
     caliber: "Orient Cal. 46941 / 46943 (21 Jewels, Quick-Set Pusher)",
-    priceInr: 0,
-    priceUsd: 0,
+    priceInr: 15500,
+    priceUsd: 170,
     description:
       "Vibrant 1970s Japanese cult classic featuring a textured metallic lime-green TV dial, jewel-set hour markers, applied gold Orient crest, bilingual English/Arabic day-date window, and quick-set day pusher at 2 o'clock.",
     images: [
@@ -140,8 +140,8 @@ const watches = [
     bracelet: "Vintage Multi-Link Stainless Steel Bracelet",
     caseSize: "Stainless Steel Tonneau TV-Case (Ref. OS469C957)",
     caliber: "Orient Cal. 46941 / 46943 (21 Jewels, Quick-Set Pusher)",
-    priceInr: 0,
-    priceUsd: 0,
+    priceInr: 12500,
+    priceUsd: 135,
     description:
       "Two-tone espresso and chocolate brown TV-style dial featuring a circular sunburst center chapter, gold-trimmed inner bezel ring, applied Tri-Star emblem, day-date window, and sculpted tonneau steel case.",
     images: [
@@ -165,8 +165,8 @@ const watches = [
     bracelet: "18mm Dark Brown Stitched Genuine Leather Strap",
     caseSize: "Stainless Steel Cushion Case (Ref. 59933 RM)",
     caliber: "Swiss Favre-Leuba Duomatic Automatic",
-    priceInr: 0,
-    priceUsd: 0,
+    priceInr: 22500,
+    priceUsd: 245,
     description:
       "1970s Swiss dress-sport classic featuring a textured matte terracotta-rust dial, applied gold baton indices, iconic hourglass emblem, framed day-date window, gold-tone fluted crown, and stitched brown leather strap.",
     images: [
@@ -190,8 +190,8 @@ const watches = [
     bracelet: "Deep Indigo Stitched Genuine Leather Strap",
     caseSize: "Polished Stainless Steel (Exhibition Caseback)",
     caliber: "HMT 17-Jewel Manual Wind Mechanical",
-    priceInr: 0,
-    priceUsd: 0,
+    priceInr: 3500,
+    priceUsd: 40,
     description:
       "Culturally rich Indian mechanical timepiece featuring a cream dial with Kannada script numerals, blue Gandaberunda emblem, blued steel hands, deep indigo leather strap, and an exhibition caseback revealing the 17-jewel hand-wound movement.",
     images: [
@@ -216,8 +216,8 @@ const watches = [
     bracelet: "Black Strap",
     caseSize: "Cushion Case",
     caliber: "HMT Manual Wind (17 Jewels)",
-    priceInr: 8000,
-    priceUsd: 95,
+    priceInr: 4500,
+    priceUsd: 50,
     description:
       "Vintage HMT Kohinoor manual-wind timepiece featuring a dark dial, applied baton indices, and black strap.",
     images: [
@@ -243,8 +243,8 @@ const watches = [
     bracelet: "Black Woven Strap",
     caseSize: "Round Dress Case",
     caliber: "HMT Manual Wind (17 Jewels)",
-    priceInr: 5000,
-    priceUsd: 60,
+    priceInr: 3500,
+    priceUsd: 40,
     description:
       "Vintage HMT Janata manual-wind dress watch with a cream/off-white dial and black woven strap.",
     images: [
@@ -268,8 +268,8 @@ const watches = [
     bracelet: "Black Strap",
     caseSize: "Cushion Case",
     caliber: "HMT Manual Wind (17 Jewels)",
-    priceInr: 9000,
-    priceUsd: 110,
+    priceInr: 3500,
+    priceUsd: 40,
     description:
       "Vintage HMT Vijay manual-wind watch featuring a black crosshair dial and black strap.",
     images: [
@@ -293,8 +293,8 @@ const watches = [
     bracelet: "Brown Croc-Embossed Leather Strap",
     caseSize: "Cushion/Barrel Case",
     caliber: "HMT Manual Wind (17 Jewels)",
-    priceInr: 7000,
-    priceUsd: 85,
+    priceInr: 4000,
+    priceUsd: 45,
     description:
       "Vintage HMT Chethan manual-wind watch featuring a champagne-gold dial with natural patina on a brown croc-embossed strap.",
     images: [
@@ -318,8 +318,8 @@ const watches = [
     bracelet: "Black Strap",
     caseSize: "Cushion Case",
     caliber: "HMT Manual Wind (17 Jewels)",
-    priceInr: 12000,
-    priceUsd: 145,
+    priceInr: 5500,
+    priceUsd: 60,
     description:
       "Vintage HMT Vijay manual-wind watch featuring a silver/two-tone brushed dial and black strap.",
     images: [
@@ -342,8 +342,8 @@ const watches = [
     bracelet: "Black Strap",
     caseSize: "Round Stainless Steel Case",
     caliber: "17 Jewels Shock Proof Manual Wind",
-    priceInr: 12000,
-    priceUsd: 145,
+    priceInr: 8500,
+    priceUsd: 90,
     description:
       "Vintage Henri Sandoz & Fils 17-jewel manual-wind timepiece with an aged cream dial, signed caseback, and black strap.",
     images: [
@@ -367,8 +367,8 @@ const watches = [
     bracelet: "Amber Strap",
     caseSize: "Cushion Case",
     caliber: "HMT Manual Wind (17 Jewels)",
-    priceInr: 5000,
-    priceUsd: 60,
+    priceInr: 4000,
+    priceUsd: 45,
     description:
       "Vintage HMT Kohinoor manual-wind timepiece featuring a brushed gold/champagne dial paired with an amber strap.",
     images: [
@@ -392,8 +392,8 @@ const watches = [
     bracelet: "Black Strap",
     caseSize: "Cushion Case",
     caliber: "HMT Manual Wind (17 Jewels)",
-    priceInr: 12000,
-    priceUsd: 145,
+    priceInr: 5000,
+    priceUsd: 55,
     description:
       "Vintage HMT Ashok manual-wind watch with a fine brushed champagne/silver dial, red seconds hand, and black strap.",
     images: [
@@ -416,8 +416,8 @@ const watches = [
     bracelet: "Brown Leather Strap",
     caseSize: "Cushion/TV Case",
     caliber: "HMT Manual Wind (17 Jewels)",
-    priceInr: 5000,
-    priceUsd: 60,
+    priceInr: 4800,
+    priceUsd: 50,
     description:
       "Vintage HMT Chanakya manual-wind timepiece featuring a TV-framed dark dial with gold outer track and brown leather strap.",
     images: [
@@ -441,8 +441,8 @@ const watches = [
     bracelet: "Stainless Steel Link Bracelet",
     caseSize: "Cushion Steel Case (Dolphin & Saturn Caseback)",
     caliber: "Enicar Automatic (Incabloc, T Swiss Made T)",
-    priceInr: 15000,
-    priceUsd: 180,
+    priceInr: 18500,
+    priceUsd: 200,
     description:
       "Enicar automatic day-date watch with a warm bronze-patina dial, faceted baton markers, Saturn emblem near 12 o'clock, split MON / 26 day-date windows near 3 o'clock, steel link bracelet, and engraved dolphin + Saturn caseback.",
     images: [
@@ -466,7 +466,7 @@ const watches = [
     caseSize: "Cushion Case",
     caliber: "HMT 17 Jewels Para Shock (Made in India 0231)",
     priceInr: 4000,
-    priceUsd: 50,
+    priceUsd: 45,
     description:
       "HMT Kohinoor 17-jewel manual-wind watch featuring a deep crimson/burgundy sunburst dial, silver baton indices with yellow-green lume dots, and interlocking steel link bracelet.",
     images: [
@@ -490,7 +490,7 @@ const watches = [
     caseSize: "Cushion Case",
     caliber: "HMT 17 Jewels Para Shock (Made in India 0231)",
     priceInr: 4000,
-    priceUsd: 50,
+    priceUsd: 45,
     description:
       "HMT Kohinoor 17-jewel manual-wind watch featuring a dark forest-green sunburst dial, silver baton indices with yellow-green lume dots, and multi-row steel link bracelet.",
     images: [
@@ -513,8 +513,8 @@ const watches = [
     bracelet: "Black Fabric/Webbing Strap",
     caseSize: "Round Gold-Tone Case",
     caliber: "HMT Shock Jewels Manual Wind",
-    priceInr: 8000,
-    priceUsd: 95,
+    priceInr: 4500,
+    priceUsd: 50,
     description:
       "Gold-tone round dress watch featuring a dark dial with gold-tone dot markers and Roman numerals (XI, XII), applied HMT emblem, gold-tone hands, and textured black fabric/webbing strap.",
     images: [
@@ -537,7 +537,7 @@ const watches = [
     bracelet: "Strap",
     caseSize: "Standard Vintage Case",
     caliber: "HMT Manual Wind (17 Jewels)",
-    priceInr: 4000,
+    priceInr: 4500,
     priceUsd: 50,
     description:
       "Vintage HMT Pilot manual-wind timepiece.",
@@ -561,8 +561,8 @@ const watches = [
     bracelet: "Integrated Stainless Steel Link Bracelet",
     caseSize: "Brushed Stainless Steel TV Case (Cal. 6319-501L)",
     caliber: "Seiko Cal. 6319 Automatic (21 Jewels, Day-Date)",
-    priceInr: 0,
-    priceUsd: 0,
+    priceInr: 13500,
+    priceUsd: 145,
     description:
       "Vintage Seiko 5 21-jewel automatic featuring a warm honey-gold vertical-striped dial, applied gold indices, framed day-date window, brushed tonneau TV-style stainless steel case, and matching integrated steel bracelet.",
     images: [
@@ -585,8 +585,8 @@ const watches = [
     bracelet: "Two-Tone Stainless Steel & Gold-Tone Link Bracelet",
     caseSize: "Faceted Two-Tone Tonneau Steel Case",
     caliber: "Orient Automatic (21 Jewels, Quick-Set Day Pusher)",
-    priceInr: 0,
-    priceUsd: 0,
+    priceInr: 14000,
+    priceUsd: 150,
     description:
       "Vintage Orient 21-jewel automatic timepiece showcasing a faceted geometric champagne-gold dial, applied Orient crest, day-date window with quick-set pusher at 2 o'clock, angular two-tone case, and matching two-tone link bracelet.",
     images: [
@@ -1268,10 +1268,10 @@ function getStrapOptions(watch) {
   }
   return [
     { id: "pictured-strap", label: `${watch.bracelet || "Strap"} (As Pictured)`, extraInr: 0, extraUsd: 0 },
-    { id: "black-woven-nylon", label: "Black Woven Nylon Strap", extraInr: 0, extraUsd: 0 },
-    { id: "black-matte-fabric", label: "Black Matte Canvas / Fabric Strap", extraInr: 0, extraUsd: 0 },
-    { id: "black-smooth-leather", label: "Smooth Black Leather Strap", extraInr: 0, extraUsd: 0 },
-    { id: "brown-croc-leather", label: "Brown Croc-Embossed Leather Strap", extraInr: 0, extraUsd: 0 }
+    { id: "black-woven-nylon", label: "Black Woven Nylon Strap", extraInr: 250, extraUsd: 5 },
+    { id: "black-matte-fabric", label: "Black Matte Canvas / Fabric Strap", extraInr: 250, extraUsd: 5 },
+    { id: "black-smooth-leather", label: "Smooth Black Leather Strap", extraInr: 250, extraUsd: 5 },
+    { id: "brown-croc-leather", label: "Brown Croc-Embossed Leather Strap", extraInr: 250, extraUsd: 5 }
   ];
 }
 
@@ -1323,7 +1323,7 @@ function updateModalPricingForStrap() {
     el.modalStrapNote.textContent =
       pricing.extraInr > 0 || pricing.extraUsd > 0
         ? `Includes +${formatPriceText(pricing.extraInr, pricing.extraUsd)} strap upgrade`
-        : `Default strap as pictured — swap options at ${zeroLabel} extra`;
+        : `Default strap as pictured — additional strap options +${formatPriceText(250, 5)}`;
   }
 }
 

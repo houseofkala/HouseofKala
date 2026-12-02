@@ -513,11 +513,11 @@ textarea {
   max-height: 132px;
   overflow: hidden;
   margin-bottom: 10px;
-  padding: 0 8px;
+  padding: 8px 8px 0;
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
+  justify-content: flex-start;
   gap: 6px;
   text-align: center;
   color: var(--bg-beige);
@@ -660,7 +660,7 @@ textarea {
     flex-direction: column;
     align-items: center;
     gap: 8px;
-    transform: none;
+    transform: translateY(-14px);
   }
 
   .hero-content {
@@ -675,13 +675,14 @@ textarea {
   .hero-dock-caption {
     position: relative;
     top: 0;
-    height: 104px;
-    min-height: 104px;
-    max-height: 104px;
+    height: 114px;
+    min-height: 114px;
+    max-height: 114px;
     overflow: hidden;
     margin-top: 0;
     margin-bottom: 4px;
-    justify-content: center;
+    padding-top: 6px;
+    justify-content: flex-start;
     gap: 5px;
     transition: opacity 0.2s ease;
   }
@@ -2372,6 +2373,10 @@ textarea {
   .hero-content {
     justify-content: space-between;
     gap: 16px;
+  }
+
+  .hero-intro {
+    padding-top: 16px;
   }
 
   .hero-dock-scroller {
