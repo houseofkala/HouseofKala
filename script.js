@@ -2069,7 +2069,7 @@ function initHeroWatchDock() {
 // HERO SHOWCASE: MOBILE SCROLL + DESKTOP DOCK
 // =========================================
 const HERO_DOCK_ORDER_IDS = [
-  14, 3, 19, 8, 22, 1, 11, 17, 5, 21, 9, 6, 15, 2, 23, 12, 7, 18, 4, 13, 10, 20, 16
+  14, 3, 19, 8, 6, 1, 11, 17, 5, 21, 9, 22, 15, 2, 23, 12, 7, 18, 4, 13, 10, 20, 16
 ];
 
 function getJumbledDockWatches(watchList) {
