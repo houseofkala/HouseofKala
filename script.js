@@ -2064,3 +2064,5 @@ function initHeroWatchDock() {
   centerMobileTrackOnMiddle();
   setDockCaption(initialCaptionTitle, initialCaptionBio);
 }
+
+initHeroWatchDock();
