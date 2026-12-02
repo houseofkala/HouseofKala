@@ -4,30 +4,32 @@
 const INQUIRY_SCRIPT_URL =
   "https://script.google.com/macros/s/AKfycbxb9HENQoFBzznWJR2L-en0itaB0-1rfbVHwS23A4rneBd_txRtbex2eK5Bo6oqq-Wn/exec";
 
-const inquiryModalBackdrop = document.getElementById("inquiryModalBackdrop");
-const closeInquiryModalBtn = document.getElementById("closeInquiryModalBtn");
-const inquiryForm = document.getElementById("inquiryForm");
-const inquiryConfirmation = document.getElementById("inquiryConfirmation");
-const inquiryConfirmationText = document.getElementById("inquiryConfirmationText");
-const inquiryDoneBtn = document.getElementById("inquiryDoneBtn");
-
-const inquiryEyebrow = document.getElementById("inquiryEyebrow");
-const inquiryModalTitle = document.getElementById("inquiryModalTitle");
-const inquirySubtitle = document.getElementById("inquirySubtitle");
-
-const inquirySourceType = document.getElementById("inquirySourceType");
-const inquiryProductId = document.getElementById("inquiryProductId");
-const inquiryProductBrand = document.getElementById("inquiryProductBrand");
-const inquiryProductName = document.getElementById("inquiryProductName");
-const inquiryProductSpecs = document.getElementById("inquiryProductSpecs");
-
-const clientEmailInput = document.getElementById("clientEmail");
-const contactHandleInput = document.getElementById("contactHandle");
-const inquiryContactError = document.getElementById("inquiryContactError");
-
 let savedScrollYBeforeInquiry = 0;
 
+function getInquiryDom() {
+  return {
+    inquiryModalBackdrop: document.getElementById("inquiryModalBackdrop"),
+    closeInquiryModalBtn: document.getElementById("closeInquiryModalBtn"),
+    inquiryForm: document.getElementById("inquiryForm"),
+    inquiryConfirmation: document.getElementById("inquiryConfirmation"),
+    inquiryConfirmationText: document.getElementById("inquiryConfirmationText"),
+    inquiryDoneBtn: document.getElementById("inquiryDoneBtn"),
+    inquiryEyebrow: document.getElementById("inquiryEyebrow"),
+    inquiryModalTitle: document.getElementById("inquiryModalTitle"),
+    inquirySubtitle: document.getElementById("inquirySubtitle"),
+    inquirySourceType: document.getElementById("inquirySourceType"),
+    inquiryProductId: document.getElementById("inquiryProductId"),
+    inquiryProductBrand: document.getElementById("inquiryProductBrand"),
+    inquiryProductName: document.getElementById("inquiryProductName"),
+    inquiryProductSpecs: document.getElementById("inquiryProductSpecs"),
+    clientEmailInput: document.getElementById("clientEmail"),
+    contactHandleInput: document.getElementById("contactHandle"),
+    inquiryContactError: document.getElementById("inquiryContactError")
+  };
+}
+
 function clearInquiryContactError() {
+  const { inquiryContactError } = getInquiryDom();
   if (inquiryContactError) {
     inquiryContactError.textContent = "";
     inquiryContactError.style.display = "none";
@@ -35,6 +37,7 @@ function clearInquiryContactError() {
 }
 
 function showInquiryError(message) {
+  const { inquiryContactError } = getInquiryDom();
   if (!inquiryContactError) return;
   inquiryContactError.textContent = message;
   inquiryContactError.style.display = "block";
@@ -76,35 +79,38 @@ function openInquiryModalForProduct(watchId) {
 }
 
 function openInquiryModal(options = {}) {
-  if (!inquiryModalBackdrop) return;
+  const dom = getInquiryDom();
+  if (!dom.inquiryModalBackdrop) return;
 
   const isProduct = options.sourceType === "product" && options.productName;
 
-  inquiryForm.reset();
+  if (dom.inquiryForm) {
+    dom.inquiryForm.reset();
+    dom.inquiryForm.style.display = "flex";
+  }
   clearInquiryContactError();
-  inquiryForm.style.display = "flex";
-  inquiryConfirmation.style.display = "none";
+  if (dom.inquiryConfirmation) dom.inquiryConfirmation.style.display = "none";
 
   if (isProduct) {
-    inquirySourceType.value = "product";
-    inquiryProductId.value = options.productId ?? "";
-    inquiryProductBrand.value = options.productBrand ?? "";
-    inquiryProductName.value = options.productName ?? "";
-    inquiryProductSpecs.value = options.productSpecs ?? "";
+    if (dom.inquirySourceType) dom.inquirySourceType.value = "product";
+    if (dom.inquiryProductId) dom.inquiryProductId.value = options.productId ?? "";
+    if (dom.inquiryProductBrand) dom.inquiryProductBrand.value = options.productBrand ?? "";
+    if (dom.inquiryProductName) dom.inquiryProductName.value = options.productName ?? "";
+    if (dom.inquiryProductSpecs) dom.inquiryProductSpecs.value = options.productSpecs ?? "";
 
-    inquiryEyebrow.textContent = `${options.productBrand || "TIMEPIECE"} • PRODUCT INQUIRY`;
-    inquiryModalTitle.textContent = options.productName;
-    inquirySubtitle.textContent = "Leave your details and we will reach out regarding this timepiece.";
+    if (dom.inquiryEyebrow) dom.inquiryEyebrow.textContent = `${options.productBrand || "TIMEPIECE"} • PRODUCT INQUIRY`;
+    if (dom.inquiryModalTitle) dom.inquiryModalTitle.textContent = options.productName;
+    if (dom.inquirySubtitle) dom.inquirySubtitle.textContent = "Leave your details and we will reach out regarding this timepiece.";
   } else {
-    inquirySourceType.value = "inquiry";
-    inquiryProductId.value = "";
-    inquiryProductBrand.value = "";
-    inquiryProductName.value = "";
-    inquiryProductSpecs.value = "";
+    if (dom.inquirySourceType) dom.inquirySourceType.value = "inquiry";
+    if (dom.inquiryProductId) dom.inquiryProductId.value = "";
+    if (dom.inquiryProductBrand) dom.inquiryProductBrand.value = "";
+    if (dom.inquiryProductName) dom.inquiryProductName.value = "";
+    if (dom.inquiryProductSpecs) dom.inquiryProductSpecs.value = "";
 
-    inquiryEyebrow.textContent = "HOUSE OF KĀLA • INQUIRY";
-    inquiryModalTitle.textContent = "Contact Us";
-    inquirySubtitle.textContent = "Share your details and preferred way to connect.";
+    if (dom.inquiryEyebrow) dom.inquiryEyebrow.textContent = "HOUSE OF KĀLA • INQUIRY";
+    if (dom.inquiryModalTitle) dom.inquiryModalTitle.textContent = "Contact Us";
+    if (dom.inquirySubtitle) dom.inquirySubtitle.textContent = "Share your details and preferred way to connect.";
   }
 
   const prodBackdrop = document.getElementById("productModalBackdrop");
@@ -115,11 +121,12 @@ function openInquiryModal(options = {}) {
     document.body.style.overflow = "hidden";
   }
 
-  inquiryModalBackdrop.classList.add("open");
-  inquiryModalBackdrop.setAttribute("aria-hidden", "false");
+  dom.inquiryModalBackdrop.classList.add("open");
+  dom.inquiryModalBackdrop.setAttribute("aria-hidden", "false");
 }
 
 function closeInquiryModal() {
+  const { inquiryModalBackdrop } = getInquiryDom();
   if (!inquiryModalBackdrop) return;
   clearInquiryContactError();
   inquiryModalBackdrop.classList.remove("open");
@@ -143,115 +150,126 @@ async function sendInquiryToGoogleSheet(payload) {
   });
 }
 
-if (clientEmailInput && !clientEmailInput.dataset.inquiryBound) {
-  clientEmailInput.dataset.inquiryBound = "true";
-  clientEmailInput.addEventListener("input", clearInquiryContactError);
-}
+function bindInquiryEvents() {
+  const dom = getInquiryDom();
 
-if (contactHandleInput && !contactHandleInput.dataset.inquiryBound) {
-  contactHandleInput.dataset.inquiryBound = "true";
-  contactHandleInput.addEventListener("input", clearInquiryContactError);
-}
+  if (dom.clientEmailInput && !dom.clientEmailInput.dataset.inquiryBound) {
+    dom.clientEmailInput.dataset.inquiryBound = "true";
+    dom.clientEmailInput.addEventListener("input", clearInquiryContactError);
+  }
 
-if (closeInquiryModalBtn && !closeInquiryModalBtn.dataset.inquiryBound) {
-  closeInquiryModalBtn.dataset.inquiryBound = "true";
-  closeInquiryModalBtn.addEventListener("click", closeInquiryModal);
-}
+  if (dom.contactHandleInput && !dom.contactHandleInput.dataset.inquiryBound) {
+    dom.contactHandleInput.dataset.inquiryBound = "true";
+    dom.contactHandleInput.addEventListener("input", clearInquiryContactError);
+  }
 
-if (inquiryDoneBtn && !inquiryDoneBtn.dataset.inquiryBound) {
-  inquiryDoneBtn.dataset.inquiryBound = "true";
-  inquiryDoneBtn.addEventListener("click", closeInquiryModal);
-}
+  if (dom.closeInquiryModalBtn && !dom.closeInquiryModalBtn.dataset.inquiryBound) {
+    dom.closeInquiryModalBtn.dataset.inquiryBound = "true";
+    dom.closeInquiryModalBtn.addEventListener("click", closeInquiryModal);
+  }
 
-if (inquiryModalBackdrop && !inquiryModalBackdrop.dataset.inquiryBound) {
-  inquiryModalBackdrop.dataset.inquiryBound = "true";
-  inquiryModalBackdrop.addEventListener("click", (e) => {
-    if (e.target === inquiryModalBackdrop) {
-      closeInquiryModal();
-    }
-  });
+  if (dom.inquiryDoneBtn && !dom.inquiryDoneBtn.dataset.inquiryBound) {
+    dom.inquiryDoneBtn.dataset.inquiryBound = "true";
+    dom.inquiryDoneBtn.addEventListener("click", closeInquiryModal);
+  }
+
+  if (dom.inquiryModalBackdrop && !dom.inquiryModalBackdrop.dataset.inquiryBound) {
+    dom.inquiryModalBackdrop.dataset.inquiryBound = "true";
+    dom.inquiryModalBackdrop.addEventListener("click", (e) => {
+      if (e.target === dom.inquiryModalBackdrop) {
+        closeInquiryModal();
+      }
+    });
+  }
+
+  if (dom.inquiryForm && !dom.inquiryForm.dataset.inquiryBound) {
+    dom.inquiryForm.dataset.inquiryBound = "true";
+    const submitBtn = dom.inquiryForm.querySelector('button[type="submit"]');
+    const originalBtnText = submitBtn ? submitBtn.textContent : "Submit";
+
+    dom.inquiryForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const currentDom = getInquiryDom();
+
+      const emailVal = currentDom.clientEmailInput ? currentDom.clientEmailInput.value.trim() : "";
+      const phoneVal = currentDom.contactHandleInput ? currentDom.contactHandleInput.value.trim() : "";
+
+      if (!emailVal && !phoneVal) {
+        showInquiryError("Please provide either an email address or a Phone / WhatsApp number.");
+        if (currentDom.clientEmailInput) currentDom.clientEmailInput.focus();
+        return;
+      }
+
+      clearInquiryContactError();
+
+      const payload = {
+        submittedAt: new Date().toISOString(),
+        sourceType: currentDom.inquirySourceType ? currentDom.inquirySourceType.value : "inquiry",
+        productId: currentDom.inquiryProductId ? currentDom.inquiryProductId.value : "",
+        productBrand: currentDom.inquiryProductBrand ? currentDom.inquiryProductBrand.value : "",
+        productName: currentDom.inquiryProductName ? currentDom.inquiryProductName.value : "",
+        productSpecs: currentDom.inquiryProductSpecs ? currentDom.inquiryProductSpecs.value : "",
+        name: document.getElementById("clientName")?.value.trim() || "",
+        email: emailVal,
+        preferredContact: document.getElementById("preferredContact")?.value || "",
+        phone: phoneVal,
+        message: document.getElementById("clientMessage")?.value.trim() || ""
+      };
+
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.textContent = "Sending...";
+      }
+
+      try {
+        await sendInquiryToGoogleSheet(payload);
+
+        if (typeof window.onHouseOfKalaInquirySubmit === "function") {
+          await window.onHouseOfKalaInquirySubmit(payload);
+        }
+
+        const channel = payload.preferredContact || "your preferred channel";
+        if (currentDom.inquiryConfirmationText) {
+          currentDom.inquiryConfirmationText.textContent =
+            payload.sourceType === "product"
+              ? `Thank you, ${payload.name}—we've logged your request for ${payload.productName} and will reach out via ${channel}.`
+              : `Thank you, ${payload.name}—we've logged your inquiry and will reach out via ${channel}.`;
+        }
+
+        currentDom.inquiryForm.style.display = "none";
+        if (currentDom.inquiryConfirmation) currentDom.inquiryConfirmation.style.display = "block";
+      } catch (err) {
+        console.error("House of Kāla inquiry submission error:", err);
+        showInquiryError("Something went wrong while sending your inquiry. Please try again.");
+      } finally {
+        if (submitBtn) {
+          submitBtn.disabled = false;
+          submitBtn.textContent = originalBtnText;
+        }
+      }
+    });
+  }
 }
 
 if (!document.documentElement.dataset.inquiryEscBound) {
   document.documentElement.dataset.inquiryEscBound = "true";
   document.addEventListener("keydown", (e) => {
+    const { inquiryModalBackdrop } = getInquiryDom();
     if (e.key === "Escape" && inquiryModalBackdrop && inquiryModalBackdrop.classList.contains("open")) {
       closeInquiryModal();
     }
   });
 }
 
-if (inquiryForm && !inquiryForm.dataset.inquiryBound) {
-  inquiryForm.dataset.inquiryBound = "true";
-  const submitBtn = inquiryForm.querySelector('button[type="submit"]');
-  const originalBtnText = submitBtn ? submitBtn.textContent : "Submit";
-
-  inquiryForm.addEventListener("submit", async (e) => {
-    e.preventDefault();
-
-    const emailVal = clientEmailInput ? clientEmailInput.value.trim() : "";
-    const phoneVal = contactHandleInput ? contactHandleInput.value.trim() : "";
-
-    if (!emailVal && !phoneVal) {
-      showInquiryError("Please provide either an email address or a Phone / WhatsApp number.");
-      if (clientEmailInput) clientEmailInput.focus();
-      return;
-    }
-
-    clearInquiryContactError();
-
-    const payload = {
-      submittedAt: new Date().toISOString(),
-      sourceType: inquirySourceType ? inquirySourceType.value : "inquiry",
-      productId: inquiryProductId ? inquiryProductId.value : "",
-      productBrand: inquiryProductBrand ? inquiryProductBrand.value : "",
-      productName: inquiryProductName ? inquiryProductName.value : "",
-      productSpecs: inquiryProductSpecs ? inquiryProductSpecs.value : "",
-      name: document.getElementById("clientName")?.value.trim() || "",
-      email: emailVal,
-      preferredContact: document.getElementById("preferredContact")?.value || "",
-      phone: phoneVal,
-      message: document.getElementById("clientMessage")?.value.trim() || ""
-    };
-
-    if (submitBtn) {
-      submitBtn.disabled = true;
-      submitBtn.textContent = "Sending...";
-    }
-
-    try {
-      await sendInquiryToGoogleSheet(payload);
-
-      if (typeof window.onHouseOfKalaInquirySubmit === "function") {
-        await window.onHouseOfKalaInquirySubmit(payload);
-      }
-
-      const channel = payload.preferredContact || "your preferred channel";
-      inquiryConfirmationText.textContent =
-        payload.sourceType === "product"
-          ? `Thank you, ${payload.name}—we've logged your request for ${payload.productName} and will reach out via ${channel}.`
-          : `Thank you, ${payload.name}—we've logged your inquiry and will reach out via ${channel}.`;
-
-      inquiryForm.style.display = "none";
-      inquiryConfirmation.style.display = "block";
-    } catch (err) {
-      console.error("House of Kāla inquiry submission error:", err);
-      showInquiryError("Something went wrong while sending your inquiry. Please try again.");
-    } finally {
-      if (submitBtn) {
-        submitBtn.disabled = false;
-        submitBtn.textContent = originalBtnText;
-      }
-    }
-  });
-}
-
 function handleUrlInquiryParam() {
+  bindInquiryEvents();
   const params = new URLSearchParams(window.location.search);
   if (params.get("contact") === "inquiry") {
     openInquiryModal({ sourceType: "inquiry" });
   }
 }
+
+bindInquiryEvents();
 
 if (document.readyState === "loading") {
   document.addEventListener("DOMContentLoaded", handleUrlInquiryParam);

@@ -593,6 +593,15 @@ let savedScrollYBeforeProductModal = 0;
 const cardElementsById = new Map();
 let emptyStateEl = null;
 
+function getHeaderDomRefs() {
+  return {
+    siteHeader: document.getElementById("siteHeader"),
+    watchmakersTrigger: document.getElementById("watchmakersTrigger"),
+    mobileMenuBtn: document.getElementById("mobileMenuBtn"),
+    menuBackdrop: document.getElementById("menuBackdrop")
+  };
+}
+
 const el = {
   siteHeader: document.getElementById("siteHeader"),
   watchmakersTrigger: document.getElementById("watchmakersTrigger"),
@@ -897,47 +906,74 @@ async function syncInventorySheet() {
 // NAVIGATION & BRAND MENU
 // =========================================
 function setMenuOpen(open) {
-  if (!el.siteHeader || !el.menuBackdrop) return;
-  el.siteHeader.classList.toggle("menu-open", open);
-  el.menuBackdrop.classList.toggle("active", open);
-  if (el.mobileMenuBtn) el.mobileMenuBtn.setAttribute("aria-expanded", String(open));
-  const triggerBtn = el.watchmakersTrigger && el.watchmakersTrigger.querySelector("button");
+  const { siteHeader, watchmakersTrigger, mobileMenuBtn, menuBackdrop } = getHeaderDomRefs();
+  if (!siteHeader || !menuBackdrop) return;
+  siteHeader.classList.toggle("menu-open", open);
+  menuBackdrop.classList.toggle("active", open);
+  if (mobileMenuBtn) mobileMenuBtn.setAttribute("aria-expanded", String(open));
+  const triggerBtn = watchmakersTrigger && watchmakersTrigger.querySelector("button");
   if (triggerBtn) triggerBtn.setAttribute("aria-expanded", String(open));
 }
 
 window.openMenu = () => setMenuOpen(true);
 window.closeMenu = () => setMenuOpen(false);
 
-if (el.watchmakersTrigger) {
-  el.watchmakersTrigger.addEventListener("mouseenter", () => {
-    if (window.innerWidth > 860) setMenuOpen(true);
-  });
-  el.watchmakersTrigger.addEventListener("click", () => {
-    setMenuOpen(!el.siteHeader.classList.contains("menu-open"));
-  });
-}
+(function bindHeaderEvents() {
+  const { siteHeader, watchmakersTrigger, mobileMenuBtn, menuBackdrop } = getHeaderDomRefs();
 
-document.querySelectorAll(".main-nav .nav-item:not(#watchmakersTrigger), .brand-logo").forEach((item) => {
-  item.addEventListener("mouseenter", () => {
-    if (window.innerWidth > 860) setMenuOpen(false);
-  });
-});
-
-document.addEventListener("mouseover", (e) => {
-  if (window.innerWidth > 860 && el.siteHeader && el.siteHeader.classList.contains("menu-open") && !e.target.closest(".site-header")) {
-    setMenuOpen(false);
+  if (watchmakersTrigger) {
+    watchmakersTrigger.addEventListener("mouseenter", () => {
+      if (window.innerWidth > 860) setMenuOpen(true);
+    });
+    watchmakersTrigger.addEventListener("click", () => {
+      const hdr = document.getElementById("siteHeader");
+      setMenuOpen(hdr ? !hdr.classList.contains("menu-open") : true);
+    });
   }
-});
 
-if (el.mobileMenuBtn) {
-  el.mobileMenuBtn.addEventListener("click", () => {
-    setMenuOpen(!el.siteHeader.classList.contains("menu-open"));
+  document.querySelectorAll(".main-nav .nav-item:not(#watchmakersTrigger), .brand-logo").forEach((item) => {
+    item.addEventListener("mouseenter", () => {
+      if (window.innerWidth > 860) setMenuOpen(false);
+    });
   });
-}
 
-if (el.menuBackdrop) {
-  el.menuBackdrop.addEventListener("click", () => setMenuOpen(false));
-}
+  document.addEventListener("mouseover", (e) => {
+    const hdr = document.getElementById("siteHeader");
+    if (window.innerWidth > 860 && hdr && hdr.classList.contains("menu-open") && !e.target.closest(".site-header")) {
+      setMenuOpen(false);
+    }
+  });
+
+  if (mobileMenuBtn) {
+    mobileMenuBtn.addEventListener("click", (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      const hdr = document.getElementById("siteHeader");
+      setMenuOpen(hdr ? !hdr.classList.contains("menu-open") : true);
+    });
+  }
+
+  if (menuBackdrop) {
+    menuBackdrop.addEventListener("click", () => setMenuOpen(false));
+  }
+
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") {
+      const hdr = document.getElementById("siteHeader");
+      if (hdr && hdr.classList.contains("menu-open")) setMenuOpen(false);
+    }
+  });
+
+  if (siteHeader && !siteHeader.dataset.menuDelegated) {
+    siteHeader.dataset.menuDelegated = "true";
+    siteHeader.addEventListener("click", (e) => {
+      if (e.target.closest("#mobileMenuBtn")) {
+        const hdr = document.getElementById("siteHeader");
+        setMenuOpen(hdr ? !hdr.classList.contains("menu-open") : true);
+      }
+    });
+  }
+})();
 
 // =========================================
 // FILTERING, SORTING & PERSISTENT DOM CATALOG
@@ -1600,8 +1636,7 @@ applyFilters();
 syncInventorySheet();
 
 // =========================================
-// HERO WATCH MAGNIFICATION DOCK
-// (NON-OVERLAPPING PUSH + AMBIENT CRIMSON GLOW + HOVER BIO)
+// HERO SHOWCASE: MOBILE SCROLL + DESKTOP DOCK
 // =========================================
 function initHeroWatchDock() {
   const scroller = document.getElementById("heroDockScroller");
@@ -1639,15 +1674,27 @@ function initHeroWatchDock() {
     })
     .join("");
 
+  let prevArrow = scroller.querySelector(".hero-mobile-arrow.prev");
+  let nextArrow = scroller.querySelector(".hero-mobile-arrow.next");
+  if (!prevArrow) {
+    prevArrow = document.createElement("button");
+    prevArrow.type = "button";
+    prevArrow.className = "hero-mobile-arrow prev";
+    prevArrow.setAttribute("aria-label", "Scroll left to previous timepiece");
+    prevArrow.textContent = "‹";
+    scroller.appendChild(prevArrow);
+  }
+  if (!nextArrow) {
+    nextArrow = document.createElement("button");
+    nextArrow.type = "button";
+    nextArrow.className = "hero-mobile-arrow next";
+    nextArrow.setAttribute("aria-label", "Scroll right to next timepiece");
+    nextArrow.textContent = "›";
+    scroller.appendChild(nextArrow);
+  }
+
   const items = Array.from(track.querySelectorAll(".hero-dock-item"));
   if (!items.length) return;
-
-  if (desktopMedia.matches) {
-    items.forEach((item) => {
-      const img = item.querySelector("img");
-      if (img) img.loading = "eager";
-    });
-  }
 
   function setDockCaption(titleText, bioText) {
     if (!caption) return;
@@ -1665,7 +1712,62 @@ function initHeroWatchDock() {
     if (bioEl.textContent !== bioText) bioEl.textContent = bioText;
   }
 
-  setDockCaption("Hover any timepiece to magnify", "Explore 23 curated mechanical & vintage pieces");
+  function syncMobileCenteredCaption() {
+    if (desktopMedia.matches) return;
+    const trackRect = track.getBoundingClientRect();
+    const trackCenter = trackRect.left + trackRect.width / 2;
+    let closest = items[0];
+    let minDist = Infinity;
+
+    items.forEach((item) => {
+      const r = item.getBoundingClientRect();
+      const itemCenter = r.left + r.width / 2;
+      const d = Math.abs(trackCenter - itemCenter);
+      if (d < minDist) {
+        minDist = d;
+        closest = item;
+      }
+    });
+
+    if (closest) {
+      setDockCaption(closest.dataset.watchTitle || "", closest.dataset.watchBio || "");
+    }
+  }
+
+  setDockCaption(
+    items[0].dataset.watchTitle || "Explore Timepieces",
+    items[0].dataset.watchBio || "Swipe or use arrows to browse curated pieces"
+  );
+
+  let mobileScrollRaf = null;
+  track.addEventListener("scroll", () => {
+    if (desktopMedia.matches) return;
+    if (mobileScrollRaf === null) {
+      mobileScrollRaf = requestAnimationFrame(() => {
+        mobileScrollRaf = null;
+        syncMobileCenteredCaption();
+      });
+    }
+  }, { passive: true });
+
+  prevArrow.addEventListener("click", (e) => {
+    e.stopPropagation();
+    const step = (items[0] ? items[0].offsetWidth : 96) + 14;
+    track.scrollBy({ left: -step, behavior: "smooth" });
+  });
+
+  nextArrow.addEventListener("click", (e) => {
+    e.stopPropagation();
+    const step = (items[0] ? items[0].offsetWidth : 96) + 14;
+    track.scrollBy({ left: step, behavior: "smooth" });
+  });
+
+  if (desktopMedia.matches) {
+    items.forEach((item) => {
+      const img = item.querySelector("img");
+      if (img) img.loading = "eager";
+    });
+  }
 
   const currentScales = items.map(() => 1);
   const targetScales = items.map(() => 1);
@@ -1678,7 +1780,14 @@ function initHeroWatchDock() {
   let rafId = null;
 
   function applyBaseSizing() {
-    if (!desktopMedia.matches) return;
+    if (!desktopMedia.matches) {
+      items.forEach((item) => {
+        item.style.width = "";
+        item.style.height = "";
+        item.style.transform = "";
+      });
+      return;
+    }
     const count = items.length;
     const usableWidth = Math.max(700, track.clientWidth - 130);
     baseItemWidth = Math.max(30, Math.min(44, Math.floor((usableWidth - GAP_PX * (count - 1)) / count)));
@@ -1855,16 +1964,18 @@ function initHeroWatchDock() {
         currentScales[idx] = 1;
         targetScales[idx] = 1;
         currentShifts[idx] = 0;
-        item.style.transform = "translate3d(0, 0, 0) scale(1)";
+        item.style.transform = "";
         item.style.zIndex = "";
         item.classList.remove("is-focused");
       });
+      syncMobileCenteredCaption();
       return;
     }
     startLoop();
   }, { passive: true });
 
   applyBaseSizing();
+  syncMobileCenteredCaption();
 }
 
 initHeroWatchDock();
