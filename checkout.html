@@ -147,10 +147,17 @@
       const currency = getActiveCheckoutCurrency();
       const submitBtn = document.getElementById("placeOrderBtn");
       const subtitleEl = document.getElementById("checkoutPanelSubtitle");
+      const pageSubtitleEl = document.getElementById("checkoutSubtitle");
 
       if (submitBtn && !submitBtn.disabled) {
         submitBtn.textContent =
           currency === "USD" ? "Request Payment Details" : "Continue to Payment";
+      }
+      if (pageSubtitleEl) {
+        pageSubtitleEl.textContent =
+          currency === "USD"
+            ? "Review your timepieces and request direct USD payment details"
+            : "Review your timepieces and complete your order";
       }
       if (subtitleEl) {
         subtitleEl.textContent =
@@ -271,8 +278,14 @@
           }
         });
 
-        for (const item of cart) {
+        const neededByWatchId = new Map();
+        cart.forEach((item) => {
           const watchId = Number(item.watchId);
+          const qty = Number(item.quantity) || 1;
+          neededByWatchId.set(watchId, (neededByWatchId.get(watchId) || 0) + qty);
+        });
+
+        for (const [watchId, neededQty] of neededByWatchId.entries()) {
           const localWatch = watches.find((w) => Number(w.id) === watchId);
           const row = sheetById.get(watchId);
 
@@ -289,11 +302,14 @@
             }
           }
 
-          const neededQty = Number(item.quantity) || 1;
           if (soldOut || stock < neededQty) {
+            const watchName =
+              (localWatch && localWatch.name) ||
+              (cart.find((i) => Number(i.watchId) === watchId) || {}).name ||
+              "This timepiece";
             return {
               ok: false,
-              message: `${item.name} is no longer available. Please return to your cart and remove it before continuing.`
+              message: `${watchName} is no longer available in the requested quantity. Please review your cart before continuing.`
             };
           }
         }
@@ -302,6 +318,13 @@
       } catch (_) {
         return { ok: true };
       }
+    }
+
+    function clearInventorySessionCache() {
+      try {
+        sessionStorage.removeItem("house_of_kala_inventory_csv_v1");
+        sessionStorage.removeItem("house_of_kala_inventory_csv_v2");
+      } catch (_) {}
     }
 
     async function submitUsdPaymentRequestToSheet(customerData, totals) {
@@ -337,9 +360,7 @@
         return;
       }
 
-      try {
-        sessionStorage.removeItem("house_of_kala_inventory_csv_v1");
-      } catch (_) {}
+      clearInventorySessionCache();
 
       if (typeof clearHouseOfKalaCart === "function") {
         clearHouseOfKalaCart();
@@ -422,9 +443,7 @@
             } catch (_) {}
           }
 
-          try {
-            sessionStorage.removeItem("house_of_kala_inventory_csv_v1");
-          } catch (_) {}
+          clearInventorySessionCache();
 
           if (typeof clearHouseOfKalaCart === "function") {
             clearHouseOfKalaCart();

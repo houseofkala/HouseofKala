@@ -67,7 +67,6 @@ function getStock(watch) {
   return typeof watch.stock === "number" ? Math.max(0, watch.stock) : 1;
 }
 
-// Sold out ONLY comes from inventory/CSV data, never from items in a cart
 function isWatchUnavailableOrInCart(watch) {
   if (!watch) return true;
   return Boolean(watch.soldOut) || getStock(watch) <= 0;
@@ -179,8 +178,14 @@ function getCartTotalCount(cartItems = getHouseOfKalaCart()) {
   return cartItems.reduce((sum, item) => sum + (Number(item.quantity) || 1), 0);
 }
 
+function getWatchQuantityInCart(watchId, cartItems = getHouseOfKalaCart()) {
+  return cartItems
+    .filter((item) => Number(item.watchId) === Number(watchId))
+    .reduce((sum, item) => sum + (Number(item.quantity) || 1), 0);
+}
+
 function isWatchInCart(watchId, cartItems = getHouseOfKalaCart()) {
-  return cartItems.some((item) => Number(item.watchId) === Number(watchId));
+  return getWatchQuantityInCart(watchId, cartItems) > 0;
 }
 
 function getMaxWatchStock(watchId) {
@@ -210,10 +215,7 @@ function addWatchToCart(watchId, quantity = 1, strapOptionId = null) {
   if (maxStock <= 0) return false;
 
   const cart = getHouseOfKalaCart();
-  const qtyInCart = cart
-    .filter((item) => Number(item.watchId) === Number(watch.id))
-    .reduce((sum, item) => sum + (Number(item.quantity) || 1), 0);
-
+  const qtyInCart = getWatchQuantityInCart(watch.id, cart);
   const remainingStock = Math.max(0, maxStock - qtyInCart);
   if (remainingStock <= 0) return false;
 
@@ -255,14 +257,17 @@ function updateCartItemQuantity(lineKey, delta) {
 
   const currentQty = Number(cart[idx].quantity) || 1;
   const maxStock = getMaxWatchStock(cart[idx].watchId);
+  const totalWatchQty = getWatchQuantityInCart(cart[idx].watchId, cart);
   const nextQty = currentQty + delta;
 
   if (nextQty <= 0) {
     cart.splice(idx, 1);
-  } else if (delta > 0 && maxStock <= 0) {
-    return;
+  } else if (delta > 0) {
+    if (maxStock <= 0 || totalWatchQty >= maxStock) return;
+    const allowedAdd = Math.min(delta, maxStock - totalWatchQty);
+    cart[idx].quantity = currentQty + allowedAdd;
   } else {
-    cart[idx].quantity = maxStock > 0 ? Math.min(maxStock, nextQty) : nextQty;
+    cart[idx].quantity = nextQty;
   }
 
   saveHouseOfKalaCart(cart);
@@ -329,7 +334,8 @@ function renderCartPage() {
           : item.strapLabel;
 
       const maxStock = getMaxWatchStock(item.watchId);
-      const canIncrease = maxStock > 1 && qty < maxStock;
+      const totalWatchQty = getWatchQuantityInCart(item.watchId, cart);
+      const canIncrease = maxStock > 1 && totalWatchQty < maxStock;
 
       return `
         <article class="watch-card">
@@ -372,21 +378,19 @@ function renderCartPage() {
   }
 }
 
-window.addEventListener("hok:currencychange", () => {
-  syncCurrencyButtons();
-  renderCartPage();
-});
-
-document.addEventListener("DOMContentLoaded", () => {
+function refreshCartState() {
   syncCurrencyButtons();
   syncCartCounters();
   renderCartPage();
-});
+}
+
+window.addEventListener("hok:currencychange", refreshCartState);
+window.addEventListener("hok:inventorysync", refreshCartState);
+
+document.addEventListener("DOMContentLoaded", refreshCartState);
 
 document.addEventListener("visibilitychange", () => {
   if (document.visibilityState === "visible") {
-    syncCurrencyButtons();
-    syncCartCounters();
-    renderCartPage();
+    refreshCartState();
   }
 });
