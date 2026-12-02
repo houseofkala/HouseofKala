@@ -1,11 +1,11 @@
 // =========================================
 // HOUSE OF KĀLA — INVENTORY & STOREFRONT SCRIPT
 // =========================================
-const INVENTORY_SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vTb8RS-WKKUcKK3c2dEKeqzbZu0uNGv-3dF0WBIgPHwvyujYVtDyY6a1UdajhV8IhzFhr-R9KoVxeu-/pub?gid=246360064&single=true&output=csv";[span_2](start_span)[span_2](end_span)
-const STRAPS_REFERENCE_IMAGE = "./images/straps.jpeg";[span_3](start_span)[span_3](end_span)
-const INVENTORY_CACHE_KEY = "house_of_kala_inventory_csv_v2";[span_4](start_span)[span_4](end_span)
-const INVENTORY_CACHE_TTL_MS = 5 * 60 * 1000;[span_5](start_span)[span_5](end_span)
-const INVENTORY_FETCH_TIMEOUT_MS = 4500;[span_6](start_span)[span_6](end_span)
+const INVENTORY_SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vTb8RS-WKKUcKK3c2dEKeqzbZu0uNGv-3dF0WBIgPHwvyujYVtDyY6a1UdajhV8IhzFhr-R9KoVxeu-/pub?gid=246360064&single=true&output=csv";
+const STRAPS_REFERENCE_IMAGE = "./images/straps.jpeg";
+const INVENTORY_CACHE_KEY = "house_of_kala_inventory_csv_v2";
+const INVENTORY_CACHE_TTL_MS = 5 * 60 * 1000;
+const INVENTORY_FETCH_TIMEOUT_MS = 4500;
 
 function escapeHtml(value) {
   return String(value ?? "")
@@ -596,7 +596,7 @@ const watches = [
       "./images/orient gold/4.jpg"
     ]
   }
-];[span_7](start_span)[span_7](end_span)
+];
 
 // =========================================
 // STATE & DOM REFERENCES
@@ -672,7 +672,7 @@ const el = {
   modalStrapNote: document.getElementById("modalStrapNote"),
   modalAddToCartBtn: document.getElementById("modalAddToCartBtn"),
   modalViewCartLink: document.getElementById("modalViewCartLink")
-};[span_8](start_span)[span_8](end_span)
+};
 
 // =========================================
 // PRICING, GALLERY & SOLD-OUT HELPERS
@@ -724,7 +724,7 @@ function isSoldOut(watch) {
 
 function isInCart(watchId) {
   return typeof isWatchInCart === "function" ? isWatchInCart(watchId) : false;
-}[span_9](start_span)[span_9](end_span)
+}
 
 // =========================================
 // CURATED DISPLAY ORDER (AUTO-INTERLEAVED) & COLLECTION TAGS
@@ -803,7 +803,7 @@ function toggleAvailableOnly() {
     btn.setAttribute("aria-pressed", String(availableOnly));
   }
   applyFilters();
-}[span_10](start_span)[span_10](end_span)
+}
 
 // =========================================
 // GOOGLE SHEET CSV SYNC (WITH SESSION CACHE)
@@ -1032,8 +1032,8 @@ function updateBrandHeader() {
   if (el.catalogHeading) {
     el.catalogHeading.textContent = filtered ? `${selectedBrand} Timepieces` : "All Timepieces";
   }
-  document.querySelectorAll("#quickBrandBar .quick-brand-pill").forEach((pill) => {
-    pill.classList.toggle("is-active", pill.dataset.brand === selectedBrand);
+  document.querySelectorAll("#quickCollectionBar .quick-brand-pill[data-collection]").forEach((pill) => {
+    pill.classList.toggle("is-active", pill.dataset.collection === selectedCollection);
   });
 }
 
@@ -1249,7 +1249,7 @@ function applyFilters() {
   if (emptyStateEl) {
     emptyStateEl.style.display = matching.length === 0 ? "block" : "none";
   }
-}[span_11](start_span)[span_11](end_span)
+}
 
 // =========================================
 // STRAP SELECTOR & ADD TO CART
@@ -1356,7 +1356,7 @@ function handleModalPrimaryAction() {
       el.modalViewCartLink.style.display = "inline-block";
     }
   }
-}[span_12](start_span)[span_12](end_span)
+}
 
 // =========================================
 // PRODUCT MODAL & ZOOM GALLERY
@@ -1681,7 +1681,7 @@ if (initialBrandParam) {
 
 buildCatalogCardsOnce();
 applyFilters();
-syncInventorySheet();[span_13](start_span)[span_13](end_span)
+syncInventorySheet();
 
 // =========================================
 // HERO SHOWCASE: MOBILE SCROLL + DESKTOP DOCK
@@ -1701,8 +1701,8 @@ function initHeroWatchDock() {
 
   const dockWatches = sortByFeaturedCurated(watches);
   const dockLoadMode = desktopMedia.matches ? "eager" : "lazy";
-  const initialCaptionTitle = "Brush over a piece. Find the one that fits.";[span_14](start_span)[span_14](end_span)
-  const initialCaptionBio = `Explore ${dockWatches.length} curated mechanical & vintage pieces`;[span_15](start_span)[span_15](end_span)[span_16](start_span)[span_16](end_span)
+  const initialCaptionTitle = "Brush over a piece. Find the one that fits.";
+  const initialCaptionBio = `Explore ${dockWatches.length} curated mechanical & vintage pieces`;
 
   track.innerHTML = dockWatches
     .map((w) => {
@@ -2035,4 +2035,4 @@ function initHeroWatchDock() {
   setDockCaption(initialCaptionTitle, initialCaptionBio);
 }
 
-initHeroWatchDock();[span_17](start_span)[span_17](end_span)[span_18](start_span)[span_18](end_span)
+initHeroWatchDock();

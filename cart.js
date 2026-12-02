@@ -85,9 +85,14 @@ function getStock(watch) {
   return typeof watch.stock === "number" ? Math.max(0, watch.stock) : 1;
 }
 
-function isWatchUnavailableOrInCart(watch) {
+function isWatchUnavailable(watch) {
   if (!watch) return true;
   return Boolean(watch.soldOut) || getStock(watch) <= 0;
+}
+
+function isWatchUnavailableOrInCart(watch, cartItems = getHouseOfKalaCart()) {
+  if (isWatchUnavailable(watch)) return true;
+  return isWatchInCart(watch.id, cartItems);
 }
 
 // --- Strap Helpers ---
