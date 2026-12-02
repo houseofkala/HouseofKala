@@ -310,7 +310,8 @@ textarea {
 }
 
 .site-header.menu-open .mega-menu {
-  max-height: calc(100dvh - var(--header-height));
+  max-height: none;
+  overflow: visible;
   opacity: 1;
   visibility: visible;
   pointer-events: auto;
@@ -489,13 +490,16 @@ textarea {
 
 .hero-dock-caption {
   width: 100%;
-  min-height: 68px;
+  height: 76px;
+  min-height: 76px;
+  max-height: 76px;
   margin-bottom: 8px;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   gap: 4px;
+  overflow: hidden;
   color: var(--bg-beige);
   text-shadow: 0 1px 14px rgba(0, 0, 0, 0.42);
 }
@@ -507,6 +511,9 @@ textarea {
   text-transform: uppercase;
   line-height: 1.15;
   color: var(--bg-beige);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
   max-width: 94%;
 }
 
@@ -518,11 +525,10 @@ textarea {
   line-height: 1.28;
   color: rgba(244, 239, 230, 0.94);
   max-width: 780px;
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  line-clamp: 2;
+  white-space: nowrap;
   overflow: hidden;
+  text-overflow: ellipsis;
+  display: block;
 }
 
 .hero-dock-scroller {
@@ -2294,33 +2300,31 @@ textarea {
   }
 
   .site-header.menu-open .mega-menu {
-    max-height: min(72dvh, 520px);
-    overflow-y: auto;
-    overscroll-behavior: contain;
-    -webkit-overflow-scrolling: touch;
+    max-height: none;
+    overflow: visible;
     box-shadow: 0 18px 40px rgba(28, 25, 23, 0.18);
   }
 
   .mega-menu-inner {
     grid-template-columns: 1fr;
-    gap: 18px;
-    padding: 18px 20px 24px;
+    gap: 16px;
+    padding: 16px 20px 22px;
   }
 
   .mega-label {
-    margin-bottom: 10px;
+    margin-bottom: 8px;
     font-size: 0.75rem;
   }
 
   .mega-primary-list,
   .mega-page-list {
-    gap: 4px;
+    gap: 2px;
   }
 
   .mega-primary-list button,
   .mega-page-link {
-    font-size: 1.38rem;
-    padding: 3px 0;
+    font-size: 1.32rem;
+    padding: 2px 0;
   }
 
   .hero {

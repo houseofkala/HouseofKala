@@ -1709,7 +1709,7 @@ function initHeroWatchDock() {
 
   const dockWatches = sortByFeaturedCurated(watches);
   const dockLoadMode = desktopMedia.matches ? "eager" : "lazy";
-  const initialCaptionTitle = "Brush over a piece. Find the one that fits.";
+  const initialCaptionTitle = "Swipe around, Find the one that fits.";
   const initialCaptionBio = `Explore ${dockWatches.length} curated mechanical & vintage pieces`;
 
   track.innerHTML = dockWatches
@@ -1768,6 +1768,23 @@ function initHeroWatchDock() {
     }
     if (titleEl.textContent !== titleText) titleEl.textContent = titleText;
     if (bioEl.textContent !== bioText) bioEl.textContent = bioText;
+  }
+
+  function centerMobileTrackOnMiddle() {
+    if (desktopMedia.matches || !items.length) return;
+    const midItem = items[Math.floor(items.length / 2)];
+    if (!midItem) return;
+    const targetLeft = Math.max(
+      0,
+      midItem.offsetLeft + midItem.offsetWidth / 2 - track.clientWidth / 2
+    );
+    const prevBehavior = track.style.scrollBehavior;
+    track.style.scrollBehavior = "auto";
+    track.scrollLeft = targetLeft;
+    requestAnimationFrame(() => {
+      track.scrollLeft = targetLeft;
+      track.style.scrollBehavior = prevBehavior || "";
+    });
   }
 
   function syncMobileCenteredCaption() {
@@ -2035,6 +2052,7 @@ function initHeroWatchDock() {
       if (hasMobileScrolled) {
         syncMobileCenteredCaption();
       } else {
+        centerMobileTrackOnMiddle();
         setDockCaption(initialCaptionTitle, initialCaptionBio);
       }
       return;
@@ -2043,6 +2061,7 @@ function initHeroWatchDock() {
   }, { passive: true });
 
   applyBaseSizing();
+  centerMobileTrackOnMiddle();
   setDockCaption(initialCaptionTitle, initialCaptionBio);
 }
 
