@@ -129,6 +129,24 @@
   <script>
     const RAZORPAY_KEY_ID = "rzp_test_YourKeyHere";
 
+    function escapeCheckoutHtml(value) {
+      return String(value ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function sanitizeCheckoutImage(url) {
+      const raw = String(url ?? "").trim();
+      if (!raw) return "";
+      if (raw.startsWith("./") || raw.startsWith("/") || raw.startsWith("https://") || raw.startsWith("http://")) {
+        return raw;
+      }
+      return "";
+    }
+
     function getActiveCheckoutCurrency() {
       return typeof getHouseOfKalaCurrency === "function" ? getHouseOfKalaCurrency() : "INR";
     }
@@ -184,15 +202,35 @@
     }
 
     function getCheckoutTotals() {
-      const cart = typeof getHouseOfKalaCart === "function" ? getHouseOfKalaCart() : [];
+      const rawCart = typeof getHouseOfKalaCart === "function" ? getHouseOfKalaCart() : [];
       let totalInr = 0;
       let totalUsd = 0;
-      cart.forEach((item) => {
+
+      const items = rawCart.map((item) => {
+        const live = typeof getLiveCartItemPricing === "function" ? getLiveCartItemPricing(item) : item;
         const qty = Number(item.quantity) || 1;
-        totalInr += (Number(item.unitInr) || 0) * qty;
-        totalUsd += (Number(item.unitUsd) || 0) * qty;
+        const unitInr = Number(live.unitInr) || 0;
+        const unitUsd = Number(live.unitUsd) || 0;
+        const lineInr = unitInr * qty;
+        const lineUsd = unitUsd * qty;
+        totalInr += lineInr;
+        totalUsd += lineUsd;
+
+        return {
+          ...item,
+          brand: live.brand || item.brand || "",
+          name: live.name || item.name || "",
+          image: sanitizeCheckoutImage(live.image || item.image || ""),
+          strapLabel: live.strapLabel || item.strapLabel || "Standard",
+          unitInr,
+          unitUsd,
+          lineInr,
+          lineUsd,
+          quantity: qty
+        };
       });
-      return { cart, totalInr, totalUsd };
+
+      return { cart: items, totalInr, totalUsd };
     }
 
     function renderCheckoutSummary() {
@@ -226,23 +264,18 @@
 
       if (itemsList) {
         itemsList.innerHTML = cart
-          .map((item) => {
-            const qty = Number(item.quantity) || 1;
-            const lineInr = (Number(item.unitInr) || 0) * qty;
-            const lineUsd = (Number(item.unitUsd) || 0) * qty;
-            return `
-              <div class="checkout-item-row">
-                <img src="${item.image || ""}" alt="${item.name}" class="checkout-item-thumb" onerror="if (typeof handleImageFallback === 'function') handleImageFallback(this)" />
-                <div class="checkout-item-info">
-                  <div class="checkout-item-name">${item.name} × ${qty}</div>
-                  <div class="checkout-item-meta">${item.brand} • Strap: ${item.strapLabel || "Standard"}</div>
-                </div>
-                <div class="checkout-item-price">
-                  ${formatCheckoutAmount(lineInr, lineUsd)}
-                </div>
+          .map((item) => `
+            <div class="checkout-item-row">
+              <img src="${escapeCheckoutHtml(item.image)}" alt="${escapeCheckoutHtml(item.name)}" class="checkout-item-thumb" onerror="if (typeof handleImageFallback === 'function') handleImageFallback(this)" />
+              <div class="checkout-item-info">
+                <div class="checkout-item-name">${escapeCheckoutHtml(item.name)} × ${item.quantity}</div>
+                <div class="checkout-item-meta">${escapeCheckoutHtml(item.brand)} • Strap: ${escapeCheckoutHtml(item.strapLabel)}</div>
               </div>
-            `;
-          })
+              <div class="checkout-item-price">
+                ${formatCheckoutAmount(item.lineInr, item.lineUsd)}
+              </div>
+            </div>
+          `)
           .join("");
       }
 
@@ -254,70 +287,78 @@
     async function verifyCartStockBeforePayment(cart) {
       const csvUrl = typeof INVENTORY_SHEET_CSV_URL === "string" ? INVENTORY_SHEET_CSV_URL : "";
       const parser = typeof parseCsvRows === "function" ? parseCsvRows : null;
+      const watchList = typeof watches !== "undefined" && Array.isArray(watches) ? watches : [];
 
-      if (!csvUrl || !parser || typeof watches === "undefined") {
-        return { ok: true };
+      let sheetById = new Map();
+      let idIdx = -1;
+      let stockIdx = -1;
+      let soldOutIdx = -1;
+
+      if (csvUrl && parser) {
+        try {
+          const res = await fetch(csvUrl, { cache: "no-store" });
+          if (res.ok) {
+            const rows = parser(await res.text());
+            if (Array.isArray(rows) && rows.length >= 2) {
+              const headers = rows[0].map((h) => String(h || "").trim().toLowerCase());
+              idIdx = headers.indexOf("id");
+              stockIdx = headers.indexOf("stock");
+              soldOutIdx = headers.indexOf("soldout");
+
+              if (idIdx > -1) {
+                rows.slice(1).forEach((r) => {
+                  const watchId = Number(r[idIdx]);
+                  if (!Number.isNaN(watchId)) {
+                    sheetById.set(watchId, r);
+                  }
+                });
+              }
+            }
+          }
+        } catch (_) {}
       }
 
-      try {
-        const res = await fetch(csvUrl, { cache: "no-store" });
-        if (!res.ok) return { ok: true };
-        const rows = parser(await res.text());
-        if (!Array.isArray(rows) || rows.length < 2) return { ok: true };
+      const neededByWatchId = new Map();
+      cart.forEach((item) => {
+        const watchId = Number(item.watchId);
+        const qty = Number(item.quantity) || 1;
+        neededByWatchId.set(watchId, (neededByWatchId.get(watchId) || 0) + qty);
+      });
 
-        const headers = rows[0].map((h) => String(h || "").trim().toLowerCase());
-        const idIdx = headers.indexOf("id");
-        const stockIdx = headers.indexOf("stock");
-        const soldOutIdx = headers.indexOf("soldout");
+      for (const [watchId, neededQty] of neededByWatchId.entries()) {
+        const localWatch = watchList.find((w) => Number(w.id) === watchId);
+        const row = sheetById.get(watchId);
 
-        const sheetById = new Map();
-        rows.slice(1).forEach((r) => {
-          const watchId = Number(r[idIdx]);
-          if (!Number.isNaN(watchId)) {
-            sheetById.set(watchId, r);
+        let stock = localWatch && typeof localWatch.stock === "number" ? Math.max(0, localWatch.stock) : 1;
+        let soldOut = Boolean(localWatch && localWatch.soldOut);
+
+        if (row) {
+          if (stockIdx > -1 && row[stockIdx] !== "" && !Number.isNaN(Number(row[stockIdx]))) {
+            stock = Math.max(0, Number(row[stockIdx]));
           }
-        });
-
-        const neededByWatchId = new Map();
-        cart.forEach((item) => {
-          const watchId = Number(item.watchId);
-          const qty = Number(item.quantity) || 1;
-          neededByWatchId.set(watchId, (neededByWatchId.get(watchId) || 0) + qty);
-        });
-
-        for (const [watchId, neededQty] of neededByWatchId.entries()) {
-          const localWatch = watches.find((w) => Number(w.id) === watchId);
-          const row = sheetById.get(watchId);
-
-          let stock = localWatch && typeof localWatch.stock === "number" ? localWatch.stock : 1;
-          let soldOut = Boolean(localWatch && localWatch.soldOut);
-
-          if (row) {
-            if (stockIdx > -1 && row[stockIdx] !== "" && !Number.isNaN(Number(row[stockIdx]))) {
-              stock = Number(row[stockIdx]);
-            }
-            if (soldOutIdx > -1 && row[soldOutIdx] !== "") {
-              const flag = String(row[soldOutIdx]).trim().toLowerCase();
-              soldOut = flag === "true" || flag === "1" || flag === "yes";
-            }
-          }
-
-          if (soldOut || stock < neededQty) {
-            const watchName =
-              (localWatch && localWatch.name) ||
-              (cart.find((i) => Number(i.watchId) === watchId) || {}).name ||
-              "This timepiece";
-            return {
-              ok: false,
-              message: `${watchName} is no longer available in the requested quantity. Please review your cart before continuing.`
-            };
+          if (soldOutIdx > -1 && row[soldOutIdx] !== "") {
+            const flag = String(row[soldOutIdx]).trim().toLowerCase();
+            soldOut = flag === "true" || flag === "1" || flag === "yes";
           }
         }
 
-        return { ok: true };
-      } catch (_) {
-        return { ok: true };
+        if (stock <= 0) {
+          soldOut = true;
+        }
+
+        if (soldOut || stock < neededQty) {
+          const watchName =
+            (localWatch && localWatch.name) ||
+            (cart.find((i) => Number(i.watchId) === watchId) || {}).name ||
+            "This timepiece";
+          return {
+            ok: false,
+            message: `${watchName} is no longer available in the requested quantity. Please review your cart before continuing.`
+          };
+        }
       }
+
+      return { ok: true };
     }
 
     function clearInventorySessionCache() {
@@ -477,6 +518,11 @@
       renderCheckoutSummary();
       window.addEventListener("hok:currencychange", renderCheckoutSummary);
       window.addEventListener("hok:inventorysync", renderCheckoutSummary);
+      window.addEventListener("storage", (event) => {
+        if (event.key === "house_of_kala_currency_v1" || event.key === "house_of_kala_cart_v1") {
+          renderCheckoutSummary();
+        }
+      });
 
       const form = document.getElementById("checkoutForm");
       if (form) {

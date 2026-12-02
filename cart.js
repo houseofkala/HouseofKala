@@ -17,6 +17,24 @@ const DROPDOWN_STRAP_OPTIONS = [
   { id: "brown-croc-leather", label: "Brown Croc-Embossed Leather Strap", extraInr: 0, extraUsd: 0 }
 ];
 
+function escapeCartHtml(value) {
+  return String(value ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+function sanitizeCartAssetUrl(url) {
+  const raw = String(url ?? "").trim();
+  if (!raw) return "";
+  if (raw.startsWith("./") || raw.startsWith("/") || raw.startsWith("https://") || raw.startsWith("http://")) {
+    return raw;
+  }
+  return "";
+}
+
 // --- Currency Helpers (Default: INR) ---
 function getHouseOfKalaCurrency() {
   try {
@@ -58,7 +76,7 @@ function formatDualCurrency(inr, usd) {
 
 // --- Helpers ---
 function findWatch(watchId) {
-  if (typeof watches === "undefined") return null;
+  if (typeof watches === "undefined" || !Array.isArray(watches)) return null;
   return watches.find((w) => Number(w.id) === Number(watchId)) || null;
 }
 
@@ -112,8 +130,8 @@ function getWatchStrapOptions(watch) {
 }
 
 function getUnitPricesWithStrap(watch, strapOptionId) {
-  const baseInr = Number(watch.priceInr) || 0;
-  const baseUsd = Number(watch.priceUsd) || 0;
+  const baseInr = Number(watch && watch.priceInr) || 0;
+  const baseUsd = Number(watch && watch.priceUsd) || 0;
   const options = getWatchStrapOptions(watch);
   const chosen = options.find((opt) => opt.id === strapOptionId) || options[0];
 
@@ -125,8 +143,42 @@ function getUnitPricesWithStrap(watch, strapOptionId) {
     unitUsd: baseUsd + extraUsd,
     extraInr,
     extraUsd,
-    strapLabel: (chosen && chosen.label) || watch.bracelet || "Standard Strap",
+    strapLabel: (chosen && chosen.label) || (watch && watch.bracelet) || "Standard Strap",
     strapId: (chosen && chosen.id) || "pictured-strap"
+  };
+}
+
+function getLiveCartItemPricing(item) {
+  const watch = findWatch(item.watchId);
+  if (watch) {
+    const strapId = item.strapId || "pictured-strap";
+    const options = getWatchStrapOptions(watch);
+    const matchedOption =
+      options.find((o) => o.id === strapId) ||
+      (item.strapLabel ? options.find((o) => o.label === item.strapLabel) : null);
+    const resolvedStrapId = matchedOption ? matchedOption.id : strapId;
+    const live = getUnitPricesWithStrap(watch, resolvedStrapId);
+    return {
+      brand: watch.brand || item.brand || "",
+      name: watch.name || item.name || "",
+      image: sanitizeCartAssetUrl((watch.images && watch.images[0]) || item.image || ""),
+      strapLabel: matchedOption ? live.strapLabel : (item.strapLabel || live.strapLabel),
+      extraInr: matchedOption ? live.extraInr : (Number(item.extraInr) || 0),
+      extraUsd: matchedOption ? live.extraUsd : (Number(item.extraUsd) || 0),
+      unitInr: matchedOption ? live.unitInr : ((Number(watch.priceInr) || 0) + (Number(item.extraInr) || 0)),
+      unitUsd: matchedOption ? live.unitUsd : ((Number(watch.priceUsd) || 0) + (Number(item.extraUsd) || 0))
+    };
+  }
+
+  return {
+    brand: item.brand || "",
+    name: item.name || "",
+    image: sanitizeCartAssetUrl(item.image || ""),
+    strapLabel: item.strapLabel || "Standard Strap",
+    extraInr: Number(item.extraInr) || 0,
+    extraUsd: Number(item.extraUsd) || 0,
+    unitInr: Number(item.unitInr) || 0,
+    unitUsd: Number(item.unitUsd) || 0
   };
 }
 
@@ -233,7 +285,7 @@ function addWatchToCart(watchId, quantity = 1, strapOptionId = null) {
       watchId: watch.id,
       brand: watch.brand,
       name: watch.name,
-      image: (watch.images && watch.images[0]) || "",
+      image: sanitizeCartAssetUrl((watch.images && watch.images[0]) || ""),
       baseInr: Number(watch.priceInr) || 0,
       baseUsd: Number(watch.priceUsd) || 0,
       strapId: pricing.strapId,
@@ -321,38 +373,40 @@ function renderCartPage() {
 
   container.innerHTML = cart
     .map((item) => {
+      const live = getLiveCartItemPricing(item);
       const qty = Number(item.quantity) || 1;
-      const lineInr = (Number(item.unitInr) || 0) * qty;
-      const lineUsd = (Number(item.unitUsd) || 0) * qty;
+      const lineInr = (Number(live.unitInr) || 0) * qty;
+      const lineUsd = (Number(live.unitUsd) || 0) * qty;
       totalInr += lineInr;
       totalUsd += lineUsd;
 
-      const extraAmount = currency === "USD" ? Number(item.extraUsd) || 0 : Number(item.extraInr) || 0;
+      const extraAmount = currency === "USD" ? Number(live.extraUsd) || 0 : Number(live.extraInr) || 0;
       const strapNote =
         extraAmount > 0
-          ? `${item.strapLabel} (+${formatSingleCurrency(item.extraInr, item.extraUsd, currency)})`
-          : item.strapLabel;
+          ? `${live.strapLabel} (+${formatSingleCurrency(live.extraInr, live.extraUsd, currency)})`
+          : live.strapLabel;
 
       const maxStock = getMaxWatchStock(item.watchId);
       const totalWatchQty = getWatchQuantityInCart(item.watchId, cart);
       const canIncrease = maxStock > 1 && totalWatchQty < maxStock;
+      const safeKey = encodeURIComponent(String(item.lineKey || ""));
 
       return `
         <article class="watch-card">
-          <span class="card-eyebrow">${item.brand}</span>
+          <span class="card-eyebrow">${escapeCartHtml(live.brand)}</span>
           <div class="card-media-stage">
-            <img src="${item.image}" alt="${item.name}" loading="lazy" />
+            <img src="${escapeCartHtml(live.image)}" alt="${escapeCartHtml(live.name)}" loading="lazy" />
           </div>
-          <h3 class="card-title">${item.name}</h3>
-          <p class="card-meta">Strap: ${strapNote} • CSV Stock: ${maxStock}</p>
+          <h3 class="card-title">${escapeCartHtml(live.name)}</h3>
+          <p class="card-meta">Strap: ${escapeCartHtml(strapNote)} • Stock: ${maxStock}</p>
           <p class="card-price">${formatSingleCurrency(lineInr, lineUsd, currency)}</p>
           <div class="cart-item-actions">
             <div class="cart-qty-controls">
-              <button type="button" class="btn-primary cart-qty-btn" data-action="dec" data-line-key="${encodeURIComponent(item.lineKey)}">−</button>
+              <button type="button" class="btn-primary cart-qty-btn" data-action="dec" data-line-key="${safeKey}">−</button>
               <span class="cart-qty-value">${qty}</span>
-              <button type="button" class="btn-primary cart-qty-btn" data-action="inc" data-line-key="${encodeURIComponent(item.lineKey)}" ${canIncrease ? "" : "disabled"}>+</button>
+              <button type="button" class="btn-primary cart-qty-btn" data-action="inc" data-line-key="${safeKey}" ${canIncrease ? "" : "disabled"}>+</button>
             </div>
-            <button type="button" class="nav-link cart-remove-btn" data-action="remove" data-line-key="${encodeURIComponent(item.lineKey)}">
+            <button type="button" class="nav-link cart-remove-btn" data-action="remove" data-line-key="${safeKey}">
               Remove
             </button>
           </div>
@@ -386,6 +440,11 @@ function refreshCartState() {
 
 window.addEventListener("hok:currencychange", refreshCartState);
 window.addEventListener("hok:inventorysync", refreshCartState);
+window.addEventListener("storage", (event) => {
+  if (event.key === HOK_CURRENCY_KEY || event.key === HOK_CART_KEY) {
+    refreshCartState();
+  }
+});
 
 document.addEventListener("DOMContentLoaded", refreshCartState);
 

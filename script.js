@@ -7,6 +7,24 @@ const INVENTORY_CACHE_KEY = "house_of_kala_inventory_csv_v2";
 const INVENTORY_CACHE_TTL_MS = 5 * 60 * 1000;
 const INVENTORY_FETCH_TIMEOUT_MS = 4500;
 
+function escapeHtml(value) {
+  return String(value ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+function sanitizeImageUrl(url) {
+  const raw = String(url ?? "").trim();
+  if (!raw) return "";
+  if (raw.startsWith("./") || raw.startsWith("/") || raw.startsWith("https://") || raw.startsWith("http://")) {
+    return raw;
+  }
+  return "";
+}
+
 const watches = [
   {
     id: 1,
@@ -589,9 +607,31 @@ let activeImageIndex = 0;
 let isSlideZoomed = false;
 let selectedModalStrapId = "pictured-strap";
 let addToCartResetTimer = null;
-let savedScrollYBeforeProductModal = 0;
+let modalLockDepth = 0;
+let savedScrollYBeforeModalLock = 0;
 const cardElementsById = new Map();
 let emptyStateEl = null;
+
+function acquireModalScrollLock() {
+  if (modalLockDepth === 0) {
+    savedScrollYBeforeModalLock = window.scrollY || 0;
+    document.body.style.overflow = "hidden";
+  }
+  modalLockDepth += 1;
+}
+
+function releaseModalScrollLock() {
+  if (modalLockDepth > 0) {
+    modalLockDepth -= 1;
+  }
+  if (modalLockDepth === 0) {
+    document.body.style.overflow = "";
+    if (savedScrollYBeforeModalLock > 0) {
+      window.scrollTo(0, savedScrollYBeforeModalLock);
+      savedScrollYBeforeModalLock = 0;
+    }
+  }
+}
 
 function getHeaderDomRefs() {
   return {
@@ -667,7 +707,9 @@ function hasSteelBracelet(watch) {
 }
 
 function getGalleryImages(watch) {
-  const imgs = Array.isArray(watch && watch.images) ? [...watch.images] : [];
+  const imgs = Array.isArray(watch && watch.images)
+    ? watch.images.map(sanitizeImageUrl).filter(Boolean)
+    : [];
   if (!hasSteelBracelet(watch) && !imgs.includes(STRAPS_REFERENCE_IMAGE)) {
     imgs.push(STRAPS_REFERENCE_IMAGE);
   }
@@ -813,13 +855,15 @@ function applySheetRowsToWatches(rows) {
     priceusd: headers.indexOf("priceusd")
   };
 
+  if (idx.id === -1) return false;
+
   let changed = false;
   rows.slice(1).forEach((r) => {
     const watch = watches.find((w) => Number(w.id) === Number(r[idx.id]));
     if (!watch) return;
 
     if (idx.stock > -1 && r[idx.stock] !== "" && !Number.isNaN(Number(r[idx.stock]))) {
-      const nextStock = Number(r[idx.stock]);
+      const nextStock = Math.max(0, Number(r[idx.stock]));
       if (watch.stock !== nextStock) {
         watch.stock = nextStock;
         changed = true;
@@ -919,9 +963,10 @@ window.openMenu = () => setMenuOpen(true);
 window.closeMenu = () => setMenuOpen(false);
 
 (function bindHeaderEvents() {
-  const { siteHeader, watchmakersTrigger, mobileMenuBtn, menuBackdrop } = getHeaderDomRefs();
+  const { watchmakersTrigger, mobileMenuBtn, menuBackdrop } = getHeaderDomRefs();
 
-  if (watchmakersTrigger) {
+  if (watchmakersTrigger && !watchmakersTrigger.dataset.bound) {
+    watchmakersTrigger.dataset.bound = "true";
     watchmakersTrigger.addEventListener("mouseenter", () => {
       if (window.innerWidth > 860) setMenuOpen(true);
     });
@@ -932,19 +977,25 @@ window.closeMenu = () => setMenuOpen(false);
   }
 
   document.querySelectorAll(".main-nav .nav-item:not(#watchmakersTrigger), .brand-logo").forEach((item) => {
+    if (item.dataset.hoverBound) return;
+    item.dataset.hoverBound = "true";
     item.addEventListener("mouseenter", () => {
       if (window.innerWidth > 860) setMenuOpen(false);
     });
   });
 
-  document.addEventListener("mouseover", (e) => {
-    const hdr = document.getElementById("siteHeader");
-    if (window.innerWidth > 860 && hdr && hdr.classList.contains("menu-open") && !e.target.closest(".site-header")) {
-      setMenuOpen(false);
-    }
-  });
+  if (!document.documentElement.dataset.menuMouseOutBound) {
+    document.documentElement.dataset.menuMouseOutBound = "true";
+    document.addEventListener("mouseover", (e) => {
+      const hdr = document.getElementById("siteHeader");
+      if (window.innerWidth > 860 && hdr && hdr.classList.contains("menu-open") && !e.target.closest(".site-header")) {
+        setMenuOpen(false);
+      }
+    });
+  }
 
-  if (mobileMenuBtn) {
+  if (mobileMenuBtn && !mobileMenuBtn.dataset.bound) {
+    mobileMenuBtn.dataset.bound = "true";
     mobileMenuBtn.addEventListener("click", (e) => {
       e.preventDefault();
       e.stopPropagation();
@@ -953,23 +1004,17 @@ window.closeMenu = () => setMenuOpen(false);
     });
   }
 
-  if (menuBackdrop) {
+  if (menuBackdrop && !menuBackdrop.dataset.bound) {
+    menuBackdrop.dataset.bound = "true";
     menuBackdrop.addEventListener("click", () => setMenuOpen(false));
   }
 
-  document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape") {
-      const hdr = document.getElementById("siteHeader");
-      if (hdr && hdr.classList.contains("menu-open")) setMenuOpen(false);
-    }
-  });
-
-  if (siteHeader && !siteHeader.dataset.menuDelegated) {
-    siteHeader.dataset.menuDelegated = "true";
-    siteHeader.addEventListener("click", (e) => {
-      if (e.target.closest("#mobileMenuBtn")) {
+  if (!document.documentElement.dataset.menuEscBound) {
+    document.documentElement.dataset.menuEscBound = "true";
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
         const hdr = document.getElementById("siteHeader");
-        setMenuOpen(hdr ? !hdr.classList.contains("menu-open") : true);
+        if (hdr && hdr.classList.contains("menu-open")) setMenuOpen(false);
       }
     });
   }
@@ -1008,7 +1053,12 @@ function selectBrandFromMenu(brand) {
   updateBrandHeader();
   applyFilters();
   const catalogEl = document.getElementById("catalog");
-  if (catalogEl) catalogEl.scrollIntoView({ behavior: "smooth" });
+  if (catalogEl) {
+    const header = document.getElementById("siteHeader");
+    const headerHeight = header ? header.getBoundingClientRect().height : 68;
+    const targetY = Math.max(0, window.scrollY + catalogEl.getBoundingClientRect().top - headerHeight);
+    window.scrollTo({ top: targetY, behavior: "smooth" });
+  }
 }
 
 function filterByBrand(brand) {
@@ -1067,11 +1117,11 @@ function buildCatalogCardsOnce() {
           <button
             type="button"
             class="card-thumb-btn"
-            aria-label="View photo ${idx + 1} of ${w.name}"
+            aria-label="View photo ${idx + 1} of ${escapeHtml(w.name)}"
             title="View photo ${idx + 1}"
-            onclick="handleCardThumbClick(event, ${w.id}, ${idx})"
+            onclick="handleCardThumbClick(event, ${Number(w.id)}, ${idx})"
           >
-            <img src="${src}" alt="${w.name} preview ${idx + 1}" loading="lazy" decoding="async" onerror="handleImageFallback(this)" />
+            <img src="${escapeHtml(src)}" alt="${escapeHtml(w.name)} preview ${idx + 1}" loading="lazy" decoding="async" onerror="handleImageFallback(this)" />
           </button>
         `
         )
@@ -1080,19 +1130,19 @@ function buildCatalogCardsOnce() {
       return `
         <article
           class="watch-card ${soldOut ? "is-sold-out" : ""}"
-          data-watch-id="${w.id}"
+          data-watch-id="${Number(w.id)}"
           style="order: ${defaultIdx};"
-          onclick="openProductModal(${w.id}, 0)"
+          onclick="openProductModal(${Number(w.id)}, 0)"
         >
-          <span class="card-eyebrow">${w.brand} &bull; ${w.condition}</span>
+          <span class="card-eyebrow">${escapeHtml(w.brand)} &bull; ${escapeHtml(w.condition)}</span>
           <div class="card-media-stage">
-            <img src="${imgs[0] || ""}" alt="${w.name}" loading="lazy" decoding="async" onerror="handleImageFallback(this)" />
+            <img src="${escapeHtml(imgs[0] || "")}" alt="${escapeHtml(w.name)}" loading="lazy" decoding="async" onerror="handleImageFallback(this)" />
             ${soldOut ? `<div class="sold-out-banner" aria-label="Sold out">Sold Out &bull; Archived</div>` : ""}
           </div>
-          <h3 class="card-title">${w.name}</h3>
-          <p class="card-meta">${w.year} &bull; ${w.movement}</p>
-          ${imgs.length ? `<div class="card-thumb-strip" role="group" aria-label="Photo previews for ${w.name}">${thumbs}</div>` : ""}
-          <p class="card-price">${formatWatchPrice(w)}</p>
+          <h3 class="card-title">${escapeHtml(w.name)}</h3>
+          <p class="card-meta">${escapeHtml(w.year)} &bull; ${escapeHtml(w.movement)}</p>
+          ${imgs.length ? `<div class="card-thumb-strip" role="group" aria-label="Photo previews for ${escapeHtml(w.name)}">${thumbs}</div>` : ""}
+          <p class="card-price">${escapeHtml(formatWatchPrice(w))}</p>
         </article>
       `;
     })
@@ -1248,7 +1298,7 @@ function renderModalStrapSelector(watch) {
         opt.extraInr > 0 || opt.extraUsd > 0
           ? ` (+${formatPriceText(opt.extraInr, opt.extraUsd)})`
           : "";
-      return `<option value="${opt.id}">${opt.label}${extra}</option>`;
+      return `<option value="${escapeHtml(opt.id)}">${escapeHtml(opt.label)}${escapeHtml(extra)}</option>`;
     })
     .join("");
 
@@ -1352,6 +1402,7 @@ function openProductModal(watchId, startIndex = 0) {
   const watch = watches.find((w) => Number(w.id) === Number(watchId));
   if (!watch) return;
 
+  const wasAlreadyOpen = el.modalBackdrop.classList.contains("open");
   clearTimeout(addToCartResetTimer);
   activeWatch = watch;
   const imgs = getGalleryImages(watch);
@@ -1367,10 +1418,11 @@ function openProductModal(watchId, startIndex = 0) {
   if (el.modalEyebrow) el.modalEyebrow.textContent = `${watch.brand} • ${watch.year}`;
   if (el.modalTitle) el.modalTitle.textContent = watch.name;
   if (el.modalPrice) {
+    const formattedPrice = escapeHtml(formatWatchPrice(watch));
     el.modalPrice.innerHTML =
       soldOut && !inquiryOnly
-        ? `<span class="modal-price-strike">${formatWatchPrice(watch)}</span> <span class="modal-sold-out-tag">Sold Out</span>`
-        : formatWatchPrice(watch);
+        ? `<span class="modal-price-strike">${formattedPrice}</span> <span class="modal-sold-out-tag">Sold Out</span>`
+        : formattedPrice;
   }
 
   if (el.modalAddToCartBtn) {
@@ -1391,9 +1443,8 @@ function openProductModal(watchId, startIndex = 0) {
   renderModalSpecs();
   renderModalStrapSelector(watch);
 
-  if (document.body.style.overflow !== "hidden") {
-    savedScrollYBeforeProductModal = window.scrollY || 0;
-    document.body.style.overflow = "hidden";
+  if (!wasAlreadyOpen) {
+    acquireModalScrollLock();
   }
 
   el.modalBackdrop.classList.add("open");
@@ -1404,18 +1455,14 @@ function openProductModal(watchId, startIndex = 0) {
 
 function closeProductModal() {
   if (!el.modalBackdrop) return;
+  const wasOpen = el.modalBackdrop.classList.contains("open");
   clearTimeout(addToCartResetTimer);
   resetSlideZooms();
   jumpGalleryTo(0);
   el.modalBackdrop.classList.remove("open");
   el.modalBackdrop.setAttribute("aria-hidden", "true");
-  const inqBackdrop = document.getElementById("inquiryModalBackdrop");
-  if (!inqBackdrop || !inqBackdrop.classList.contains("open")) {
-    document.body.style.overflow = "";
-    if (savedScrollYBeforeProductModal > 0) {
-      window.scrollTo(0, savedScrollYBeforeProductModal);
-      savedScrollYBeforeProductModal = 0;
-    }
+  if (wasOpen) {
+    releaseModalScrollLock();
   }
 }
 
@@ -1469,7 +1516,7 @@ function renderModalGallery() {
     .map(
       (src, idx) => `
       <div class="modal-slide">
-        <img src="${src}" alt="${activeWatch.name} — view ${idx + 1}" decoding="async" onerror="handleImageFallback(this)" />
+        <img src="${escapeHtml(src)}" alt="${escapeHtml(activeWatch.name)} — view ${idx + 1}" decoding="async" onerror="handleImageFallback(this)" />
       </div>
     `
     )
@@ -1542,8 +1589,8 @@ function renderModalSpecs() {
     .map(
       ([label, value]) => `
       <div class="spec-row">
-        <span class="spec-label">${label}</span>
-        <span class="spec-value">${value}</span>
+        <span class="spec-label">${escapeHtml(label)}</span>
+        <span class="spec-value">${escapeHtml(value)}</span>
       </div>
     `
     )
@@ -1604,10 +1651,11 @@ window.addEventListener("hok:currencychange", () => {
     const soldOut = isSoldOut(activeWatch);
     const inquiryOnly = isInquiryOnly(activeWatch);
     if (el.modalPrice) {
+      const formattedPrice = escapeHtml(formatWatchPrice(activeWatch));
       el.modalPrice.innerHTML =
         soldOut && !inquiryOnly
-          ? `<span class="modal-price-strike">${formatWatchPrice(activeWatch)}</span> <span class="modal-sold-out-tag">Sold Out</span>`
-          : formatWatchPrice(activeWatch);
+          ? `<span class="modal-price-strike">${formattedPrice}</span> <span class="modal-sold-out-tag">Sold Out</span>`
+          : formattedPrice;
     }
     if (el.modalStrapSection && el.modalStrapSection.style.display !== "none" && el.modalStrapSelect) {
       const options = getStrapOptions(activeWatch);
@@ -1653,22 +1701,23 @@ function initHeroWatchDock() {
 
   const dockWatches = sortByFeaturedCurated(watches);
   const dockLoadMode = desktopMedia.matches ? "eager" : "lazy";
+  const defaultDockBio = `Explore ${dockWatches.length} curated mechanical & vintage pieces`;
 
   track.innerHTML = dockWatches
     .map((w) => {
-      const firstImg = (w.images && w.images[0]) || "";
+      const firstImg = sanitizeImageUrl((w.images && w.images[0]) || "");
       return `
         <button
           type="button"
           class="hero-dock-item"
           role="listitem"
-          data-watch-id="${w.id}"
-          data-watch-title="${w.name.replace(/"/g, "&quot;")}"
-          data-watch-bio="${(w.hoverBio || w.description || "").replace(/"/g, "&quot;")}"
-          aria-label="Inspect ${w.name}"
-          onclick="openProductModal(${w.id}, 0)"
+          data-watch-id="${Number(w.id)}"
+          data-watch-title="${escapeHtml(w.name)}"
+          data-watch-bio="${escapeHtml(w.hoverBio || w.description || "")}"
+          aria-label="Inspect ${escapeHtml(w.name)}"
+          onclick="openProductModal(${Number(w.id)}, 0)"
         >
-          <img src="${firstImg}" alt="${w.name}" loading="${dockLoadMode}" decoding="async" onerror="handleImageFallback(this)" />
+          <img src="${escapeHtml(firstImg)}" alt="${escapeHtml(w.name)}" loading="${dockLoadMode}" decoding="async" onerror="handleImageFallback(this)" />
         </button>
       `;
     })
@@ -1805,7 +1854,7 @@ function initHeroWatchDock() {
       for (let i = 0; i < targetScales.length; i++) {
         targetScales[i] = 1;
       }
-      setDockCaption("Hover any timepiece to magnify", "Explore 23 curated mechanical & vintage pieces");
+      setDockCaption("Hover any timepiece to magnify", defaultDockBio);
       return;
     }
 
@@ -1837,7 +1886,7 @@ function initHeroWatchDock() {
         closestItem.dataset.watchBio || ""
       );
     } else {
-      setDockCaption("Hover any timepiece to magnify", "Explore 23 curated mechanical & vintage pieces");
+      setDockCaption("Hover any timepiece to magnify", defaultDockBio);
     }
   }
 

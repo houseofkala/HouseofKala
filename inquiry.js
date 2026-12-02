@@ -4,7 +4,7 @@
 const INQUIRY_SCRIPT_URL =
   "https://script.google.com/macros/s/AKfycbxb9HENQoFBzznWJR2L-en0itaB0-1rfbVHwS23A4rneBd_txRtbex2eK5Bo6oqq-Wn/exec";
 
-let savedScrollYBeforeInquiry = 0;
+let inquiryScrollLocked = false;
 
 function getInquiryDom() {
   return {
@@ -82,6 +82,7 @@ function openInquiryModal(options = {}) {
   const dom = getInquiryDom();
   if (!dom.inquiryModalBackdrop) return;
 
+  const wasAlreadyOpen = dom.inquiryModalBackdrop.classList.contains("open");
   const isProduct = options.sourceType === "product" && options.productName;
 
   if (dom.inquiryForm) {
@@ -113,12 +114,13 @@ function openInquiryModal(options = {}) {
     if (dom.inquirySubtitle) dom.inquirySubtitle.textContent = "Share your details and preferred way to connect.";
   }
 
-  const prodBackdrop = document.getElementById("productModalBackdrop");
-  const productModalAlreadyOpen = prodBackdrop && prodBackdrop.classList.contains("open");
-
-  if (!productModalAlreadyOpen && document.body.style.overflow !== "hidden") {
-    savedScrollYBeforeInquiry = window.scrollY || 0;
-    document.body.style.overflow = "hidden";
+  if (!wasAlreadyOpen && !inquiryScrollLocked) {
+    if (typeof acquireModalScrollLock === "function") {
+      acquireModalScrollLock();
+    } else {
+      document.body.style.overflow = "hidden";
+    }
+    inquiryScrollLocked = true;
   }
 
   dom.inquiryModalBackdrop.classList.add("open");
@@ -128,17 +130,17 @@ function openInquiryModal(options = {}) {
 function closeInquiryModal() {
   const { inquiryModalBackdrop } = getInquiryDom();
   if (!inquiryModalBackdrop) return;
+  const wasOpen = inquiryModalBackdrop.classList.contains("open");
   clearInquiryContactError();
   inquiryModalBackdrop.classList.remove("open");
   inquiryModalBackdrop.setAttribute("aria-hidden", "true");
-  const prodBackdrop = document.getElementById("productModalBackdrop");
-  const productModalStillOpen = prodBackdrop && prodBackdrop.classList.contains("open");
-  if (!productModalStillOpen) {
-    document.body.style.overflow = "";
-    if (savedScrollYBeforeInquiry > 0) {
-      window.scrollTo(0, savedScrollYBeforeInquiry);
-      savedScrollYBeforeInquiry = 0;
+  if (wasOpen && inquiryScrollLocked) {
+    if (typeof releaseModalScrollLock === "function") {
+      releaseModalScrollLock();
+    } else {
+      document.body.style.overflow = "";
     }
+    inquiryScrollLocked = false;
   }
 }
 
