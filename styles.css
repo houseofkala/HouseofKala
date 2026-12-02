@@ -649,6 +649,17 @@ textarea {
     min-height: 620px;
     padding-bottom: 18px;
   }
+  .hero-intro {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  transform: translateY(-10px);
+  transition: transform 0.2s ease;
+}
+  .hero-intro {
+    transform: translateY(-80px);
+  }
 
   .hero-content {
     justify-content: center;
