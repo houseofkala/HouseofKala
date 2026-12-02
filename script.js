@@ -2068,7 +2068,7 @@ function initHeroWatchDock() {
 // HERO SHOWCASE: MOBILE SCROLL + DESKTOP DOCK
 // =========================================
 const HERO_DOCK_ORDER_IDS = [
-  14, 3, 19, 8, 6, 1, 11, 17, 5, 21, 9, 22, 15, 2, 23, 12, 7, 18, 4, 13, 10, 20, 16
+  14, 3, 19, 8, 22, 1, 11, 17, 5, 21, 9, 6, 15, 2, 23, 12, 7, 18, 4, 13, 10, 20, 16
 ];
 
 function getJumbledDockWatches(watchList) {
@@ -2110,9 +2110,9 @@ function initHeroWatchDock() {
   const dockWatches = getJumbledDockWatches(watches);
   const dockLoadMode = desktopMedia.matches ? "eager" : "lazy";
   const desktopInitialTitle = "Brush over a piece. Find the one that fits.";
-  const mobileInitialTitle = "Swipe around, Find the one that fits.";
+  const mobileTitle = "Swipe around…";
   const getInitialCaptionTitle = () =>
-    desktopMedia.matches ? desktopInitialTitle : mobileInitialTitle;
+    desktopMedia.matches ? desktopInitialTitle : mobileTitle;
   const initialCaptionBio = `Explore ${dockWatches.length} curated mechanical & vintage pieces`;
 
   track.innerHTML = dockWatches
@@ -2207,9 +2207,10 @@ function initHeroWatchDock() {
       }
     });
 
-    if (closest) {
-      setDockCaption(closest.dataset.watchTitle || "", closest.dataset.watchBio || "");
-    }
+    setDockCaption(
+      mobileTitle,
+      (closest && closest.dataset.watchBio) || initialCaptionBio
+    );
   }
 
   setDockCaption(getInitialCaptionTitle(), initialCaptionBio);
@@ -2472,4 +2473,3 @@ function initHeroWatchDock() {
 }
 
 initHeroWatchDock();
-
