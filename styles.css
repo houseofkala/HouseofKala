@@ -510,8 +510,9 @@ textarea {
   color: rgba(244, 239, 230, 0.94);
   max-width: 780px;
   display: -webkit-box;
+  -webkit-box-orient:vertical;
   -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
+  line-clamp: 2;
   overflow: hidden;
 }
 

@@ -1,11 +1,11 @@
 // =========================================
 // HOUSE OF KĀLA — INVENTORY & STOREFRONT SCRIPT
 // =========================================
-const INVENTORY_SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vTb8RS-WKKUcKK3c2dEKeqzbZu0uNGv-3dF0WBIgPHwvyujYVtDyY6a1UdajhV8IhzFhr-R9KoVxeu-/pub?gid=246360064&single=true&output=csv";
-const STRAPS_REFERENCE_IMAGE = "./images/straps.jpeg";
-const INVENTORY_CACHE_KEY = "house_of_kala_inventory_csv_v2";
-const INVENTORY_CACHE_TTL_MS = 5 * 60 * 1000;
-const INVENTORY_FETCH_TIMEOUT_MS = 4500;
+const INVENTORY_SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vTb8RS-WKKUcKK3c2dEKeqzbZu0uNGv-3dF0WBIgPHwvyujYVtDyY6a1UdajhV8IhzFhr-R9KoVxeu-/pub?gid=246360064&single=true&output=csv";[span_2](start_span)[span_2](end_span)
+const STRAPS_REFERENCE_IMAGE = "./images/straps.jpeg";[span_3](start_span)[span_3](end_span)
+const INVENTORY_CACHE_KEY = "house_of_kala_inventory_csv_v2";[span_4](start_span)[span_4](end_span)
+const INVENTORY_CACHE_TTL_MS = 5 * 60 * 1000;[span_5](start_span)[span_5](end_span)
+const INVENTORY_FETCH_TIMEOUT_MS = 4500;[span_6](start_span)[span_6](end_span)
 
 function escapeHtml(value) {
   return String(value ?? "")
@@ -596,7 +596,7 @@ const watches = [
       "./images/orient gold/4.jpg"
     ]
   }
-];
+];[span_7](start_span)[span_7](end_span)
 
 // =========================================
 // STATE & DOM REFERENCES
@@ -672,7 +672,7 @@ const el = {
   modalStrapNote: document.getElementById("modalStrapNote"),
   modalAddToCartBtn: document.getElementById("modalAddToCartBtn"),
   modalViewCartLink: document.getElementById("modalViewCartLink")
-};
+};[span_8](start_span)[span_8](end_span)
 
 // =========================================
 // PRICING, GALLERY & SOLD-OUT HELPERS
@@ -724,7 +724,7 @@ function isSoldOut(watch) {
 
 function isInCart(watchId) {
   return typeof isWatchInCart === "function" ? isWatchInCart(watchId) : false;
-}
+}[span_9](start_span)[span_9](end_span)
 
 // =========================================
 // CURATED DISPLAY ORDER (AUTO-INTERLEAVED) & COLLECTION TAGS
@@ -803,7 +803,7 @@ function toggleAvailableOnly() {
     btn.setAttribute("aria-pressed", String(availableOnly));
   }
   applyFilters();
-}
+}[span_10](start_span)[span_10](end_span)
 
 // =========================================
 // GOOGLE SHEET CSV SYNC (WITH SESSION CACHE)
@@ -1249,7 +1249,7 @@ function applyFilters() {
   if (emptyStateEl) {
     emptyStateEl.style.display = matching.length === 0 ? "block" : "none";
   }
-}
+}[span_11](start_span)[span_11](end_span)
 
 // =========================================
 // STRAP SELECTOR & ADD TO CART
@@ -1356,7 +1356,7 @@ function handleModalPrimaryAction() {
       el.modalViewCartLink.style.display = "inline-block";
     }
   }
-}
+}[span_12](start_span)[span_12](end_span)
 
 // =========================================
 // PRODUCT MODAL & ZOOM GALLERY
@@ -1681,7 +1681,7 @@ if (initialBrandParam) {
 
 buildCatalogCardsOnce();
 applyFilters();
-syncInventorySheet();
+syncInventorySheet();[span_13](start_span)[span_13](end_span)
 
 // =========================================
 // HERO SHOWCASE: MOBILE SCROLL + DESKTOP DOCK
@@ -1701,7 +1701,8 @@ function initHeroWatchDock() {
 
   const dockWatches = sortByFeaturedCurated(watches);
   const dockLoadMode = desktopMedia.matches ? "eager" : "lazy";
-  const defaultDockBio = `Explore ${dockWatches.length} curated mechanical & vintage pieces`;
+  const initialCaptionTitle = "Brush over a piece. Find the one that fits.";[span_14](start_span)[span_14](end_span)
+  const initialCaptionBio = `Explore ${dockWatches.length} curated mechanical & vintage pieces`;[span_15](start_span)[span_15](end_span)[span_16](start_span)[span_16](end_span)
 
   track.innerHTML = dockWatches
     .map((w) => {
@@ -1783,30 +1784,31 @@ function initHeroWatchDock() {
     }
   }
 
-  setDockCaption(
-    items[0].dataset.watchTitle || "Explore Timepieces",
-    items[0].dataset.watchBio || "Swipe or use arrows to browse curated pieces"
-  );
+  setDockCaption(initialCaptionTitle, initialCaptionBio);
 
+  let hasMobileScrolled = false;
   let mobileScrollRaf = null;
   track.addEventListener("scroll", () => {
     if (desktopMedia.matches) return;
+    hasMobileScrolled = true;
     if (mobileScrollRaf === null) {
       mobileScrollRaf = requestAnimationFrame(() => {
         mobileScrollRaf = null;
-        syncMobileCenteredCaption();
+        if (hasMobileScrolled) syncMobileCenteredCaption();
       });
     }
   }, { passive: true });
 
   prevArrow.addEventListener("click", (e) => {
     e.stopPropagation();
+    hasMobileScrolled = true;
     const step = (items[0] ? items[0].offsetWidth : 96) + 14;
     track.scrollBy({ left: -step, behavior: "smooth" });
   });
 
   nextArrow.addEventListener("click", (e) => {
     e.stopPropagation();
+    hasMobileScrolled = true;
     const step = (items[0] ? items[0].offsetWidth : 96) + 14;
     track.scrollBy({ left: step, behavior: "smooth" });
   });
@@ -1854,7 +1856,9 @@ function initHeroWatchDock() {
       for (let i = 0; i < targetScales.length; i++) {
         targetScales[i] = 1;
       }
-      setDockCaption("Hover any timepiece to magnify", defaultDockBio);
+      if (desktopMedia.matches || !hasMobileScrolled) {
+        setDockCaption(initialCaptionTitle, initialCaptionBio);
+      }
       return;
     }
 
@@ -1886,7 +1890,7 @@ function initHeroWatchDock() {
         closestItem.dataset.watchBio || ""
       );
     } else {
-      setDockCaption("Hover any timepiece to magnify", defaultDockBio);
+      setDockCaption(initialCaptionTitle, initialCaptionBio);
     }
   }
 
@@ -2017,14 +2021,18 @@ function initHeroWatchDock() {
         item.style.zIndex = "";
         item.classList.remove("is-focused");
       });
-      syncMobileCenteredCaption();
+      if (hasMobileScrolled) {
+        syncMobileCenteredCaption();
+      } else {
+        setDockCaption(initialCaptionTitle, initialCaptionBio);
+      }
       return;
     }
     startLoop();
   }, { passive: true });
 
   applyBaseSizing();
-  syncMobileCenteredCaption();
+  setDockCaption(initialCaptionTitle, initialCaptionBio);
 }
 
-initHeroWatchDock();
+initHeroWatchDock();[span_17](start_span)[span_17](end_span)[span_18](start_span)[span_18](end_span)
