@@ -949,14 +949,22 @@ async function syncInventorySheet() {
 // =========================================
 // NAVIGATION & BRAND MENU
 // =========================================
+function syncMobileMenuScrollLock(isOpen) {
+  const shouldLock = Boolean(isOpen) && window.innerWidth <= 860;
+  document.documentElement.classList.toggle("mobile-menu-locked", shouldLock);
+  document.body.classList.toggle("mobile-menu-locked", shouldLock);
+}
+
 function setMenuOpen(open) {
   const { siteHeader, watchmakersTrigger, mobileMenuBtn, menuBackdrop } = getHeaderDomRefs();
   if (!siteHeader || !menuBackdrop) return;
-  siteHeader.classList.toggle("menu-open", open);
-  menuBackdrop.classList.toggle("active", open);
-  if (mobileMenuBtn) mobileMenuBtn.setAttribute("aria-expanded", String(open));
+  const isOpen = Boolean(open);
+  siteHeader.classList.toggle("menu-open", isOpen);
+  menuBackdrop.classList.toggle("active", isOpen);
+  if (mobileMenuBtn) mobileMenuBtn.setAttribute("aria-expanded", String(isOpen));
   const triggerBtn = watchmakersTrigger && watchmakersTrigger.querySelector("button");
-  if (triggerBtn) triggerBtn.setAttribute("aria-expanded", String(open));
+  if (triggerBtn) triggerBtn.setAttribute("aria-expanded", String(isOpen));
+  syncMobileMenuScrollLock(isOpen);
 }
 
 window.openMenu = () => setMenuOpen(true);
@@ -1803,14 +1811,17 @@ function initHeroWatchDock() {
     e.stopPropagation();
     hasMobileScrolled = true;
     const step = (items[0] ? items[0].offsetWidth : 96) + 14;
-    track.scrollBy({ left: -step, behavior: "smooth" });
+    const nextLeft = Math.max(0, track.scrollLeft - step);
+    track.scrollTo({ left: nextLeft, behavior: "smooth" });
   });
 
   nextArrow.addEventListener("click", (e) => {
     e.stopPropagation();
     hasMobileScrolled = true;
     const step = (items[0] ? items[0].offsetWidth : 96) + 14;
-    track.scrollBy({ left: step, behavior: "smooth" });
+    const maxLeft = Math.max(0, track.scrollWidth - track.clientWidth);
+    const nextLeft = Math.min(maxLeft, track.scrollLeft + step);
+    track.scrollTo({ left: nextLeft, behavior: "smooth" });
   });
 
   if (desktopMedia.matches) {
