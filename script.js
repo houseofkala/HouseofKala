@@ -3,7 +3,7 @@
 // =========================================
 const INVENTORY_SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vTb8RS-WKKUcKK3c2dEKeqzbZu0uNGv-3dF0WBIgPHwvyujYVtDyY6a1UdajhV8IhzFhr-R9KoVxeu-/pub?gid=246360064&single=true&output=csv";
 const STRAPS_REFERENCE_IMAGE = "./images/straps.jpeg";
-const INVENTORY_CACHE_KEY = "house_of_kala_inventory_csv_v1";
+const INVENTORY_CACHE_KEY = "house_of_kala_inventory_csv_v2";
 const INVENTORY_CACHE_TTL_MS = 5 * 60 * 1000;
 const INVENTORY_FETCH_TIMEOUT_MS = 4500;
 
@@ -12,6 +12,7 @@ const watches = [
     id: 1,
     brand: "Citizen",
     name: "Citizen Elegance Triple Calendar",
+    hoverBio: "Day, date, and month laid out in quiet Japanese symmetry—built for schedules that stay three steps ahead.",
     year: "1980s - 1990s",
     movement: "Quartz",
     condition: "Mint",
@@ -36,6 +37,7 @@ const watches = [
     id: 2,
     brand: "HMT",
     name: "HMT Janata",
+    hoverBio: "India's founding hand-wound dress icon—unhurried, honest, and meant to be wound every morning.",
     year: "Vintage",
     movement: "Manual Wind",
     condition: "Refurbished",
@@ -60,6 +62,7 @@ const watches = [
     id: 3,
     brand: "Hoga",
     name: "Hoga Automatic Jump Hour",
+    hoverBio: "Space-age Swiss direct-read discs for a mind that skips the small talk and jumps straight to the hour.",
     year: "1970s",
     movement: "Automatic",
     condition: "Patina",
@@ -84,6 +87,7 @@ const watches = [
     id: 4,
     brand: "Orient",
     name: "Orient Crystal 21 Jewels (Lime TV Dial)",
+    hoverBio: "Electric 1970s lime-green swagger with a quick-set pusher—impossible to ignore across any table.",
     year: "1970s",
     movement: "Automatic",
     condition: "Patina",
@@ -101,13 +105,15 @@ const watches = [
       "./images/orient green/2.jpeg",
       "./images/orient green/3.jpeg",
       "./images/orient green/4.jpeg",
-      "./images/orient green/5.jpeg"
+      "./images/orient green/5.jpeg",
+      "./images/orient green/6.jpeg"
     ]
   },
   {
     id: 5,
     brand: "Orient",
     name: "Orient Tri-Star Crystal (Espresso TV Dial)",
+    hoverBio: "Rich roast-espresso warmth framed in sculpted 1970s steel—tailored for late evenings and sharp silhouettes.",
     year: "1970s",
     movement: "Automatic",
     condition: "Patina",
@@ -132,6 +138,7 @@ const watches = [
     id: 6,
     brand: "Favre-Leuba",
     name: "Favre-Leuba Genève Duomatic",
+    hoverBio: "Terracotta Swiss heritage from Geneva's second-oldest maison—earthy, architectural, and quietly authoritative.",
     year: "1970s",
     movement: "Automatic",
     condition: "Patina",
@@ -156,6 +163,7 @@ const watches = [
     id: 7,
     brand: "HMT",
     name: "HMT Gandaberunda (Kannada Dial)",
+    hoverBio: "Kannada numerals and the mythical two-headed crest—heritage you can read on the dial and watch beat through the back.",
     year: "Vintage",
     movement: "Manual Wind",
     condition: "Refurbished",
@@ -181,6 +189,7 @@ const watches = [
     id: 8,
     brand: "HMT",
     name: "HMT Kohinoor (Dark Dial)",
+    hoverBio: "Midnight dial, razor-sharp batons—understated evening armor cut from Bengaluru's most beloved silhouette.",
     year: "Vintage",
     movement: "Manual Wind",
     condition: "Refurbished",
@@ -207,6 +216,7 @@ const watches = [
     id: 9,
     brand: "HMT",
     name: "HMT Janata Deva",
+    hoverBio: "Warm ivory minimalism paired with woven black texture—effortless poise for quiet, deliberate days.",
     year: "Vintage",
     movement: "Manual Wind",
     condition: "Refurbished",
@@ -231,6 +241,7 @@ const watches = [
     id: 10,
     brand: "HMT",
     name: "HMT Vijay (Black Crosshair Dial)",
+    hoverBio: "Precision crosshair lines over obsidian black—sharp focus for those who measure every move.",
     year: "Vintage",
     movement: "Manual Wind",
     condition: "Refurbished",
@@ -255,6 +266,7 @@ const watches = [
     id: 11,
     brand: "HMT",
     name: "HMT Chethan",
+    hoverBio: "Sun-aged champagne patina in a sculpted barrel case—proof that character only deepens with decades.",
     year: "Vintage",
     movement: "Manual Wind",
     condition: "Patina",
@@ -279,6 +291,7 @@ const watches = [
     id: 12,
     brand: "HMT",
     name: "HMT Vijay Original (Silver Dial)",
+    hoverBio: "Brushed two-tone silver geometry that catches daylight like tailored steel—crisp, clean, and commanding.",
     year: "Vintage",
     movement: "Manual Wind",
     condition: "Refurbished",
@@ -302,6 +315,7 @@ const watches = [
     id: 13,
     brand: "Henri Sandoz & Fils",
     name: "Henri Sandoz & Fils",
+    hoverBio: "Old-world Swiss shock-proof craft with a mellow parchment dial—made for collectors who speak softly.",
     year: "Vintage",
     movement: "Manual Wind",
     condition: "Patina",
@@ -326,6 +340,7 @@ const watches = [
     id: 14,
     brand: "HMT",
     name: "HMT Kohinoor Gold",
+    hoverBio: "Warm brushed gold on amber leather—an easy golden-hour glow that dresses up even a plain white tee.",
     year: "Vintage",
     movement: "Manual Wind",
     condition: "Refurbished",
@@ -350,6 +365,7 @@ const watches = [
     id: 15,
     brand: "HMT",
     name: "HMT Ashok",
+    hoverBio: "Satin champagne dial cut by a crimson seconds hand—royal Indian composure with a sharp pulse.",
     year: "Vintage",
     movement: "Manual Wind",
     condition: "Refurbished",
@@ -373,6 +389,7 @@ const watches = [
     id: 16,
     brand: "HMT",
     name: "HMT Chanakya",
+    hoverBio: "A dark TV-framed dial rimmed in gold—named for a master strategist and worn by modern tacticians.",
     year: "Vintage",
     movement: "Manual Wind",
     condition: "Refurbished",
@@ -397,6 +414,7 @@ const watches = [
     id: 17,
     brand: "Enicar",
     name: "Enicar Automatic Day-Date (Bronze Dial)",
+    hoverBio: "Bronze-patina dial stamped with Saturn and backed by dolphins—Swiss adventure built to outlast trends.",
     year: "Vintage",
     movement: "Automatic",
     condition: "Patina",
@@ -420,6 +438,7 @@ const watches = [
     id: 18,
     brand: "HMT",
     name: "HMT Kohinoor 17 Jewels (Crimson Sunburst Dial)",
+    hoverBio: "Deep crimson sunburst that shifts from burgundy to ruby under light—bold Indian charisma on steel.",
     year: "Vintage",
     movement: "Manual Wind",
     condition: "Refurbished",
@@ -443,6 +462,7 @@ const watches = [
     id: 19,
     brand: "HMT",
     name: "HMT Kohinoor 17 Jewels (Forest Green Sunburst Dial)",
+    hoverBio: "Emerald-forest sunburst on multi-row steel—classic cushion-case balance with an unmistakable pop of green.",
     year: "Vintage",
     movement: "Manual Wind",
     condition: "Refurbished",
@@ -466,6 +486,7 @@ const watches = [
     id: 20,
     brand: "HMT",
     name: "HMT Gold-Tone Dress Watch (Black Dial)",
+    hoverBio: "Gold-tone case, black dial, and Roman XI–XII at the crown—black-tie restraint with vintage soul.",
     year: "Vintage",
     movement: "Manual Wind",
     condition: "Patina",
@@ -489,6 +510,7 @@ const watches = [
     id: 21,
     brand: "HMT",
     name: "HMT Pilot",
+    hoverBio: "High-legibility aviation heritage forged for Indian skies—clean, purposeful, and always ready for takeoff.",
     year: "Vintage",
     movement: "Manual Wind",
     condition: "Refurbished",
@@ -506,6 +528,54 @@ const watches = [
       "./images/hmt pilot/2.jpeg",
       "./images/hmt pilot/3.jpeg",
       "./images/straps.jpeg"
+    ]
+  },
+  {
+    id: 22,
+    brand: "Seiko",
+    name: "Seiko 5 Automatic 21 Jewels (Gold TV Dial)",
+    hoverBio: "Brushed 1970s TV-case steel wrapped around a warm honey-gold dial—bulletproof Japanese automatic craft.",
+    year: "1970s - 1980s",
+    movement: "Automatic",
+    condition: "Patina",
+    soldOut: false,
+    stock: 1,
+    bracelet: "Integrated Stainless Steel Link Bracelet",
+    caseSize: "Brushed Stainless Steel TV Case (Cal. 6319-501L)",
+    caliber: "Seiko Cal. 6319 Automatic (21 Jewels, Day-Date)",
+    priceInr: 0,
+    priceUsd: 0,
+    description:
+      "Vintage Seiko 5 21-jewel automatic featuring a warm honey-gold vertical-striped dial, applied gold indices, framed day-date window, brushed tonneau TV-style stainless steel case, and matching integrated steel bracelet.",
+    images: [
+      "./images/seiko gold/1.jpg",
+      "./images/seiko gold/2.jpg",
+      "./images/seiko gold/3.jpg",
+      "./images/seiko gold/4.jpg"
+    ]
+  },
+  {
+    id: 23,
+    brand: "Orient",
+    name: "Orient Automatic 21 Jewels (Faceted Gold Dial)",
+    hoverBio: "Geometric champagne facets and a two-tone bracelet—bold 1970s presence with a quick-set day pusher.",
+    year: "1970s - 1980s",
+    movement: "Automatic",
+    condition: "Patina",
+    soldOut: false,
+    stock: 1,
+    bracelet: "Two-Tone Stainless Steel & Gold-Tone Link Bracelet",
+    caseSize: "Faceted Two-Tone Tonneau Steel Case",
+    caliber: "Orient Automatic (21 Jewels, Quick-Set Day Pusher)",
+    priceInr: 0,
+    priceUsd: 0,
+    description:
+      "Vintage Orient 21-jewel automatic timepiece showcasing a faceted geometric champagne-gold dial, applied Orient crest, day-date window with quick-set pusher at 2 o'clock, angular two-tone case, and matching two-tone link bracelet.",
+    images: [
+      "./images/orient gold/1.jpg",
+      "./images/orient gold/2.jpg",
+      "./images/orient gold/3.jpg",
+      "./images/orient gold/4.jpg"
     ]
   }
 ];
@@ -603,6 +673,85 @@ function isSoldOut(watch) {
 
 function isInCart(watchId) {
   return typeof isWatchInCart === "function" ? isWatchInCart(watchId) : false;
+}
+
+// =========================================
+// CURATED DISPLAY ORDER (AUTO-INTERLEAVED) & COLLECTION TAGS
+// =========================================
+const SIGNATURE_LEAD_IDS = [22, 7, 17, 3, 23, 18];
+let selectedCollection = "all";
+let availableOnly = false;
+
+function getWatchCollections(watch) {
+  const tags = new Set();
+  const brand = (watch.brand || "").toLowerCase();
+  const text = `${watch.name} ${watch.caseSize} ${watch.description}`.toLowerCase();
+
+  if (brand === "hmt") tags.add("indian-icons");
+  if (["favre-leuba", "enicar", "henri sandoz & fils", "hoga"].includes(brand)) tags.add("swiss-vintage");
+  if (["seiko", "orient", "citizen"].includes(brand)) tags.add("japanese-classics");
+  if (text.includes("tv") || text.includes("jump hour") || text.includes("space-age") || text.includes("chanakya")) {
+    tags.add("tv-space-age");
+  }
+  if (text.includes("sunburst") || text.includes("dress") || text.includes("janata") || text.includes("kohinoor")) {
+    tags.add("sunburst-dress");
+  }
+  return tags;
+}
+
+function sortByFeaturedCurated(watchList) {
+  const available = watchList.filter((w) => !isSoldOut(w));
+  const archived = watchList.filter((w) => isSoldOut(w));
+
+  const lead = [];
+  const usedIds = new Set();
+  SIGNATURE_LEAD_IDS.forEach((id) => {
+    const match = available.find((w) => Number(w.id) === id);
+    if (match) {
+      lead.push(match);
+      usedIds.add(match.id);
+    }
+  });
+
+  const buckets = new Map();
+  available.forEach((w) => {
+    if (usedIds.has(w.id)) return;
+    if (!buckets.has(w.brand)) buckets.set(w.brand, []);
+    buckets.get(w.brand).push(w);
+  });
+
+  const interleaved = [];
+  let added = true;
+  while (added) {
+    added = false;
+    buckets.forEach((list) => {
+      if (list.length) {
+        interleaved.push(list.shift());
+        added = true;
+      }
+    });
+  }
+
+  return [...lead, ...interleaved, ...archived];
+}
+
+function filterByCollection(collection) {
+  selectedCollection =
+    collection !== "all" && selectedCollection === collection ? "all" : collection;
+  document.querySelectorAll("#quickCollectionBar .quick-brand-pill[data-collection]").forEach((pill) => {
+    pill.classList.toggle("is-active", pill.dataset.collection === selectedCollection);
+  });
+  applyFilters();
+}
+
+function toggleAvailableOnly() {
+  availableOnly = !availableOnly;
+  const btn = document.getElementById("availableOnlyToggle");
+  if (btn) {
+    btn.classList.toggle("is-active", availableOnly);
+    btn.setAttribute("aria-pressed", String(availableOnly));
+  }
+  applyFilters();
 }
 
 // =========================================
@@ -834,12 +983,22 @@ function filterByBrand(brand) {
 
 function resetAllFilters() {
   selectedBrand = "all";
+  selectedCollection = "all";
+  availableOnly = false;
   const movementEl = document.getElementById("movementFilter");
   const conditionEl = document.getElementById("conditionFilter");
   const sortEl = document.getElementById("priceSort");
   if (movementEl) movementEl.value = "all";
   if (conditionEl) conditionEl.value = "all";
   if (sortEl) sortEl.value = "featured";
+  document.querySelectorAll("#quickCollectionBar .quick-brand-pill[data-collection]").forEach((pill) => {
+    pill.classList.toggle("is-active", pill.dataset.collection === "all");
+  });
+  const availBtn = document.getElementById("availableOnlyToggle");
+  if (availBtn) {
+    availBtn.classList.remove("is-active");
+    availBtn.setAttribute("aria-pressed", "false");
+  }
   updateBrandHeader();
   applyFilters();
 }
@@ -860,7 +1019,9 @@ function handleCardThumbClick(event, watchId, index) {
 function buildCatalogCardsOnce() {
   if (!el.watchGrid || cardElementsById.size > 0) return;
 
-  el.watchGrid.innerHTML = watches
+  const initialOrderedWatches = sortByFeaturedCurated(watches);
+
+  el.watchGrid.innerHTML = initialOrderedWatches
     .map((w, defaultIdx) => {
       const imgs = getGalleryImages(w);
       const soldOut = isSoldOut(w);
@@ -955,31 +1116,41 @@ function applyFilters() {
 
   const matching = [];
 
-  watches.forEach((w, defaultIdx) => {
+  watches.forEach((w) => {
     const card = cardElementsById.get(Number(w.id));
     if (!card) return;
 
+    const collections = getWatchCollections(w);
     const isMatch =
       (selectedBrand === "all" || w.brand === selectedBrand) &&
+      (selectedCollection === "all" || collections.has(selectedCollection)) &&
+      (!availableOnly || !isSoldOut(w)) &&
       (movement === "all" || w.movement === movement) &&
       (condition === "all" || w.condition === condition);
 
     card.style.display = isMatch ? "" : "none";
-    card.style.order = String(defaultIdx);
     if (isMatch) matching.push(w);
   });
 
   if (sortOrder === "low-to-high" || sortOrder === "high-to-low") {
     const dir = sortOrder === "low-to-high" ? 1 : -1;
+    const curatedOrder = sortByFeaturedCurated(matching);
+    const rankMap = new Map(curatedOrder.map((w, idx) => [Number(w.id), idx]));
     const sorted = [...matching].sort((a, b) => {
       const priceA = currency === "USD" ? Number(a.priceUsd) || 0 : Number(a.priceInr) || 0;
       const priceB = currency === "USD" ? Number(b.priceUsd) || 0 : Number(b.priceInr) || 0;
-      if (priceA === 0 && priceB === 0) return 0;
+      if (priceA === 0 && priceB === 0) return (rankMap.get(Number(a.id)) || 0) - (rankMap.get(Number(b.id)) || 0);
       if (priceA === 0) return 1;
       if (priceB === 0) return -1;
       return (priceA - priceB) * dir;
     });
     sorted.forEach((w, idx) => {
+      const card = cardElementsById.get(Number(w.id));
+      if (card) card.style.order = String(idx);
+    });
+  } else {
+    const curated = sortByFeaturedCurated(matching);
+    curated.forEach((w, idx) => {
       const card = cardElementsById.get(Number(w.id));
       if (card) card.style.order = String(idx);
     });
@@ -1430,7 +1601,7 @@ syncInventorySheet();
 
 // =========================================
 // HERO WATCH MAGNIFICATION DOCK
-// (NON-OVERLAPPING PUSH + AMBIENT CRIMSON GLOW)
+// (NON-OVERLAPPING PUSH + AMBIENT CRIMSON GLOW + HOVER BIO)
 // =========================================
 function initHeroWatchDock() {
   const scroller = document.getElementById("heroDockScroller");
@@ -1445,8 +1616,10 @@ function initHeroWatchDock() {
   const GAP_PX = 10;
   const SMOOTHING = 0.22;
 
+  const dockWatches = sortByFeaturedCurated(watches);
   const dockLoadMode = desktopMedia.matches ? "eager" : "lazy";
-  track.innerHTML = watches
+
+  track.innerHTML = dockWatches
     .map((w) => {
       const firstImg = (w.images && w.images[0]) || "";
       return `
@@ -1455,7 +1628,8 @@ function initHeroWatchDock() {
           class="hero-dock-item"
           role="listitem"
           data-watch-id="${w.id}"
-          data-watch-label="${w.brand} — ${w.name}"
+          data-watch-title="${w.name.replace(/"/g, "&quot;")}"
+          data-watch-bio="${(w.hoverBio || w.description || "").replace(/"/g, "&quot;")}"
           aria-label="Inspect ${w.name}"
           onclick="openProductModal(${w.id}, 0)"
         >
@@ -1475,6 +1649,24 @@ function initHeroWatchDock() {
     });
   }
 
+  function setDockCaption(titleText, bioText) {
+    if (!caption) return;
+    let titleEl = caption.querySelector(".hero-dock-caption-title");
+    let bioEl = caption.querySelector(".hero-dock-caption-bio");
+    if (!titleEl || !bioEl) {
+      caption.innerHTML = `
+        <span class="hero-dock-caption-title"></span>
+        <span class="hero-dock-caption-bio"></span>
+      `;
+      titleEl = caption.querySelector(".hero-dock-caption-title");
+      bioEl = caption.querySelector(".hero-dock-caption-bio");
+    }
+    if (titleEl.textContent !== titleText) titleEl.textContent = titleText;
+    if (bioEl.textContent !== bioText) bioEl.textContent = bioText;
+  }
+
+  setDockCaption("Hover any timepiece to magnify", "Explore 23 curated mechanical & vintage pieces");
+
   const currentScales = items.map(() => 1);
   const targetScales = items.map(() => 1);
   const currentShifts = items.map(() => 0);
@@ -1489,7 +1681,7 @@ function initHeroWatchDock() {
     if (!desktopMedia.matches) return;
     const count = items.length;
     const usableWidth = Math.max(700, track.clientWidth - 130);
-    baseItemWidth = Math.max(32, Math.min(44, Math.floor((usableWidth - GAP_PX * (count - 1)) / count)));
+    baseItemWidth = Math.max(30, Math.min(44, Math.floor((usableWidth - GAP_PX * (count - 1)) / count)));
     const baseItemHeight = Math.round(baseItemWidth * 1.24);
 
     track.style.gap = `${GAP_PX}px`;
@@ -1504,7 +1696,7 @@ function initHeroWatchDock() {
       for (let i = 0; i < targetScales.length; i++) {
         targetScales[i] = 1;
       }
-      if (caption) caption.textContent = "Hover any timepiece to magnify";
+      setDockCaption("Hover any timepiece to magnify", "Explore 23 curated mechanical & vintage pieces");
       return;
     }
 
@@ -1530,12 +1722,13 @@ function initHeroWatchDock() {
       targetScales[idx] = scale;
     });
 
-    if (caption) {
-      if (closestItem && closestDist < INFLUENCE_PX * 0.75) {
-        caption.textContent = closestItem.dataset.watchLabel || "";
-      } else {
-        caption.textContent = "Hover any timepiece to magnify";
-      }
+    if (closestItem && closestDist < INFLUENCE_PX * 0.75) {
+      setDockCaption(
+        closestItem.dataset.watchTitle || "",
+        closestItem.dataset.watchBio || ""
+      );
+    } else {
+      setDockCaption("Hover any timepiece to magnify", "Explore 23 curated mechanical & vintage pieces");
     }
   }
 

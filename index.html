@@ -25,13 +25,15 @@
       </div>
 
       <div class="hero-dock-wrap" aria-label="Featured Timepieces Showcase">
-        <div class="hero-dock-caption" id="heroDockCaption">Hover any timepiece to magnify</div>
+        <div class="hero-dock-caption" id="heroDockCaption">
+          <span class="hero-dock-caption-title">Hover any timepiece to magnify</span>
+          <span class="hero-dock-caption-bio">Explore 23 curated mechanical &amp; vintage pieces</span>
+        </div>
         <div class="hero-dock-scroller" id="heroDockScroller">
           <div class="hero-dock-glow" id="heroDockGlow" aria-hidden="true"></div>
           <div class="hero-dock-track" id="heroDockTrack" role="list"></div>
         </div>
       </div>
-    </div>
 
     <a href="#story" class="hero-scroll-cue" aria-label="Scroll for Kāla: Vintage Watch Collection">
       <span class="hero-scroll-text">Tap or Scroll for Kāla: Vintage Watch Collection</span>
@@ -67,7 +69,7 @@
     <div class="catalog-header">
       <div>
         <h2 class="section-title" id="catalogHeading">All Timepieces</h2>
-        <p class="item-count" id="itemCount">Showing 21 curated watches</p>
+        <p class="item-count" id="itemCount">Showing 23 curated watches</p>
       </div>
 
       <div class="utility-filters">
@@ -102,15 +104,14 @@
       </div>
     </div>
 
-    <div class="quick-brand-bar" id="quickBrandBar" role="navigation" aria-label="Quick filter by watchmaker">
-      <button type="button" class="quick-brand-pill is-active" data-brand="all" onclick="filterByBrand('all')">All Watchmakers</button>
-      <button type="button" class="quick-brand-pill" data-brand="HMT" onclick="filterByBrand('HMT')">HMT</button>
-      <button type="button" class="quick-brand-pill" data-brand="Citizen" onclick="filterByBrand('Citizen')">Citizen</button>
-      <button type="button" class="quick-brand-pill" data-brand="Orient" onclick="filterByBrand('Orient')">Orient</button>
-      <button type="button" class="quick-brand-pill" data-brand="Favre-Leuba" onclick="filterByBrand('Favre-Leuba')">Favre-Leuba</button>
-      <button type="button" class="quick-brand-pill" data-brand="Enicar" onclick="filterByBrand('Enicar')">Enicar</button>
-      <button type="button" class="quick-brand-pill" data-brand="Henri Sandoz & Fils" onclick="filterByBrand('Henri Sandoz & Fils')">Henri Sandoz &amp; Fils</button>
-      <button type="button" class="quick-brand-pill" data-brand="Hoga" onclick="filterByBrand('Hoga')">Hoga</button>
+    <div class="quick-brand-bar" id="quickCollectionBar" role="navigation" aria-label="Curated collections">
+      <button type="button" class="quick-brand-pill is-active" data-collection="all" onclick="filterByCollection('all')">All Archive</button>
+      <button type="button" class="quick-brand-pill" data-collection="indian-icons" onclick="filterByCollection('indian-icons')">Indian Icons (HMT)</button>
+      <button type="button" class="quick-brand-pill" data-collection="tv-space-age" onclick="filterByCollection('tv-space-age')">1970s TV &amp; Space-Age</button>
+      <button type="button" class="quick-brand-pill" data-collection="swiss-vintage" onclick="filterByCollection('swiss-vintage')">Swiss Vintage</button>
+      <button type="button" class="quick-brand-pill" data-collection="japanese-classics" onclick="filterByCollection('japanese-classics')">Japanese Classics</button>
+      <button type="button" class="quick-brand-pill" data-collection="sunburst-dress" onclick="filterByCollection('sunburst-dress')">Sunburst &amp; Dress</button>
+      <button type="button" class="quick-brand-pill" id="availableOnlyToggle" aria-pressed="false" onclick="toggleAvailableOnly()">Available Only</button>
     </div>
 
     <div class="watch-grid" id="watchGrid"></div>
