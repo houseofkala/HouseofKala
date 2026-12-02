@@ -950,9 +950,8 @@ async function syncInventorySheet() {
 // NAVIGATION & BRAND MENU
 // =========================================
 function syncMobileMenuScrollLock(isOpen) {
-  const shouldLock = Boolean(isOpen) && window.innerWidth <= 860;
-  document.documentElement.classList.toggle("mobile-menu-locked", shouldLock);
-  document.body.classList.toggle("mobile-menu-locked", shouldLock);
+  document.documentElement.classList.remove("mobile-menu-locked");
+  document.body.classList.remove("mobile-menu-locked");
 }
 
 function setMenuOpen(open) {
