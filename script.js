@@ -757,6 +757,7 @@ function isInCart(watchId) {
 const SIGNATURE_LEAD_IDS = [22, 7, 17, 3, 23, 18];
 let selectedCollection = "all";
 let availableOnly = false;
+let soldOutOnly = false;
 
 function getWatchCollections(watch) {
   const tags = new Set();
@@ -811,7 +812,17 @@ function sortByFeaturedCurated(watchList) {
   return [...lead, ...interleaved, ...archived];
 }
 
+function syncSoldOutOnlyButton() {
+  const soldOutBtn = document.getElementById("soldOutOnlyToggle");
+  if (soldOutBtn) {
+    soldOutBtn.classList.toggle("is-active", soldOutOnly);
+    soldOutBtn.setAttribute("aria-pressed", String(soldOutOnly));
+  }
+}
+
 function filterByCollection(collection) {
+  soldOutOnly = false;
+  syncSoldOutOnlyButton();
   selectedCollection =
     collection !== "all" && selectedCollection === collection ? "all" : collection;
   document.querySelectorAll("#quickCollectionBar .quick-brand-pill[data-collection]").forEach((pill) => {
@@ -821,12 +832,38 @@ function filterByCollection(collection) {
 }
 
 function toggleAvailableOnly() {
+  soldOutOnly = false;
+  syncSoldOutOnlyButton();
   availableOnly = !availableOnly;
   const btn = document.getElementById("availableOnlyToggle");
   if (btn) {
     btn.classList.toggle("is-active", availableOnly);
     btn.setAttribute("aria-pressed", String(availableOnly));
   }
+  updateBrandHeader();
+  applyFilters();
+}
+
+function toggleSoldOutOnly() {
+  soldOutOnly = !soldOutOnly;
+  if (soldOutOnly) {
+    selectedBrand = "all";
+    selectedCollection = "all";
+    availableOnly = false;
+    const movementEl = document.getElementById("movementFilter");
+    const conditionEl = document.getElementById("conditionFilter");
+    const sortEl = document.getElementById("priceSort");
+    if (movementEl) movementEl.value = "all";
+    if (conditionEl) conditionEl.value = "all";
+    if (sortEl) sortEl.value = "featured";
+    const availBtn = document.getElementById("availableOnlyToggle");
+    if (availBtn) {
+      availBtn.classList.remove("is-active");
+      availBtn.setAttribute("aria-pressed", "false");
+    }
+  }
+  syncSoldOutOnlyButton();
+  updateBrandHeader();
   applyFilters();
 }
 
@@ -1062,10 +1099,14 @@ function updateBrandHeader() {
     if (filtered) el.badgeText.textContent = selectedBrand;
   }
   if (el.catalogHeading) {
-    el.catalogHeading.textContent = filtered ? `${selectedBrand} Timepieces` : "All Timepieces";
+    el.catalogHeading.textContent = soldOutOnly
+      ? "Sold Out Archive"
+      : filtered
+        ? `${selectedBrand} Timepieces`
+        : "All Timepieces";
   }
   document.querySelectorAll("#quickCollectionBar .quick-brand-pill[data-collection]").forEach((pill) => {
-    pill.classList.toggle("is-active", pill.dataset.collection === selectedCollection);
+    pill.classList.toggle("is-active", !soldOutOnly && pill.dataset.collection === selectedCollection);
   });
 }
 
@@ -1081,6 +1122,8 @@ function selectBrandFromMenu(brand) {
     return;
   }
 
+  soldOutOnly = false;
+  syncSoldOutOnlyButton();
   selectedBrand = brand;
   updateBrandHeader();
   applyFilters();
@@ -1094,6 +1137,8 @@ function selectBrandFromMenu(brand) {
 }
 
 function filterByBrand(brand) {
+  soldOutOnly = false;
+  syncSoldOutOnlyButton();
   selectedBrand = brand;
   updateBrandHeader();
   applyFilters();
@@ -1103,6 +1148,7 @@ function resetAllFilters() {
   selectedBrand = "all";
   selectedCollection = "all";
   availableOnly = false;
+  soldOutOnly = false;
   const movementEl = document.getElementById("movementFilter");
   const conditionEl = document.getElementById("conditionFilter");
   const sortEl = document.getElementById("priceSort");
@@ -1117,6 +1163,7 @@ function resetAllFilters() {
     availBtn.classList.remove("is-active");
     availBtn.setAttribute("aria-pressed", "false");
   }
+  syncSoldOutOnlyButton();
   updateBrandHeader();
   applyFilters();
 }
@@ -1243,6 +1290,7 @@ function applyFilters() {
       (selectedBrand === "all" || w.brand === selectedBrand) &&
       (selectedCollection === "all" || collections.has(selectedCollection)) &&
       (!availableOnly || !isSoldOut(w)) &&
+      (!soldOutOnly || isSoldOut(w)) &&
       (movement === "all" || w.movement === movement) &&
       (condition === "all" || w.condition === condition);
 
