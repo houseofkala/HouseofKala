@@ -595,6 +595,31 @@ const watches = [
       "./images/orient gold/3.jpg",
       "./images/orient gold/4.jpg"
     ]
+  },
+  {
+    id: 24,
+    brand: "Seiko",
+    name: "Seiko 5 Automatic 21 Jewels (Silver Dial)",
+    hoverBio: "For the quiet classicist who trusts Japanese mechanical precision to outlast every passing season.",
+    year: "1990s - 2000s",
+    movement: "Automatic",
+    condition: "Patina",
+    soldOut: true,
+    stock: 0,
+    bracelet: "Stainless Steel Link Bracelet (Signed Seiko 5 Japan Clasp)",
+    caseSize: "37mm Polished Stainless Steel Case (4 o'Clock Crown)",
+    caliber: "Seiko Cal. 7S26 Automatic (21 Jewels, Made in Japan)",
+    priceInr: 15000,
+    priceUsd: 160,
+    description:
+      "Made in Japan Seiko 5 21-jewel automatic featuring a clean silver-white dial with outer 5-minute track, applied luminous baton indices, framed day-date window at 3 o'clock, recessed 4 o'clock crown, and signed Seiko 5 Japan stainless steel link bracelet.",
+    images: [
+      "./images/seiko silver/1.jpg",
+      "./images/seiko silver/2.jpg",
+      "./images/seiko silver/3.jpg",
+      "./images/seiko silver/4.jpg",
+      "./images/seiko silver/5.jpg"
+    ]
   }
 ];
 
@@ -1695,7 +1720,7 @@ syncInventorySheet();
 // HERO SHOWCASE: MOBILE SCROLL + DESKTOP DOCK
 // =========================================
 const HERO_DOCK_ORDER_IDS = [
-  14, 3, 19, 8, 1, 11, 17, 5, 21, 9, 22, 6, 15, 2, 23, 12, 7, 18, 4, 13, 10, 20, 16
+  14, 3, 19, 8, 1, 11, 17, 5, 21, 9, 22, 6, 24, 15, 2, 23, 12, 7, 18, 4, 13, 10, 20, 16
 ];
 const CENTERED_MOBILE_WATCH_ID = 22;
 
